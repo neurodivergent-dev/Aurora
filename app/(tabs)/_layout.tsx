@@ -2,7 +2,6 @@ import React from "react";
 import { Tabs } from "expo-router";
 import { Music, ListMusic, Settings, Sparkles, Monitor } from "lucide-react-native";
 import { useTheme } from "../../src/components/ThemeProvider";
-import { soundService } from "../../src/services/SoundService";
 import * as Haptics from "expo-haptics";
 import { useTranslation } from "react-i18next";
 import { useAIStore } from "../../src/store/aiStore";
@@ -15,7 +14,6 @@ export default function TabLayout() {
 
   const tabListeners = {
     tabPress: () => {
-      soundService.playClick();
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     },
   };
@@ -47,6 +45,14 @@ export default function TabLayout() {
         options={{
           title: t("tabs.playlists"),
           tabBarIcon: ({ color }) => <ListMusic size={24} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="visualizer"
+        listeners={tabListeners}
+        options={{
+          title: t("tabs.visualizer"),
+          tabBarIcon: ({ color }) => <Monitor size={24} color={color} />,
         }}
       />
       <Tabs.Screen

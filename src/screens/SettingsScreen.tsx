@@ -38,12 +38,14 @@ import { useThemeStore } from "../store/themeStore";
 import { useLanguageStore } from "../store/languageStore";
 import { useOnboardingStore } from "../store/onboardingStore";
 import { useSettingsStore } from "../store/settingsStore";
-import { soundService } from "../services/SoundService";
+// soundService import removed
 import { useRouter } from "expo-router";
 import { useTheme } from "../components/ThemeProvider";
 import { useTranslation } from "react-i18next";
 import LanguageModal from "../components/LanguageModal";
 import { CustomAlert } from "../components/CustomAlert";
+import { GlassCard } from "../components/GlassCard";
+import { BackgroundEffects } from "../components/BackgroundEffects/";
 import Constants from "expo-constants";
 import * as Haptics from "expo-haptics";
 import * as ImagePicker from 'expo-image-picker';
@@ -55,7 +57,7 @@ import logger from "../utils/logger";
 export const SettingsScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { themeMode, setThemeMode, soundsEnabled, setSoundsEnabled } = useThemeStore();
+  const { themeMode, setThemeMode } = useThemeStore();
   const { t } = useTranslation();
   const systemColorScheme = useColorScheme();
   const { colors, isDarkMode } = useTheme();
@@ -66,7 +68,6 @@ export const SettingsScreen: React.FC = () => {
   const { userName, setUserName, userImage, setUserImage } = useSettingsStore();
 
   const handlePickImage = async () => {
-    soundService.playClick();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -116,7 +117,6 @@ export const SettingsScreen: React.FC = () => {
   }, [systemColorScheme, themeMode]);
 
   const handleRateApp = () => {
-    soundService.playClick();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     const playStoreUrl = "https://play.google.com/store/apps/details?id=com.metaframe.aurora";
     Linking.canOpenURL(playStoreUrl).then((supported) => {
@@ -125,25 +125,21 @@ export const SettingsScreen: React.FC = () => {
   };
 
   const handleNavigateToAbout = () => {
-    soundService.playClick();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     router.push("/about");
   };
 
   const handleNavigateToPrivacyPolicy = () => {
-    soundService.playClick();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     router.push("/privacy-policy");
   };
 
   const handleNavigateToAISettings = () => {
-    soundService.playClick();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     router.push("/ai-settings");
   };
 
   const handleThemeChange = (mode: "light" | "dark" | "system") => {
-    soundService.playClick();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setThemeMode(mode);
     if (mode !== "system") {
@@ -154,25 +150,21 @@ export const SettingsScreen: React.FC = () => {
   };
 
   const handleNavigateToThemeSettings = () => {
-    soundService.playClick();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     router.push("/theme-settings");
   };
 
   const handleOpenLanguageModal = () => {
-    soundService.playClick();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setLanguageModalVisible(true);
   };
 
   const handleNavigateToBackupSettings = () => {
-    soundService.playClick();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     router.push("/backup-settings");
   };
 
   const handleResetAllData = () => {
-    soundService.playClick();
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
     setResetAlertVisible(true);
   };
@@ -201,6 +193,7 @@ export const SettingsScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={[{ flex: 1, backgroundColor: colors.background }]}>
+      <BackgroundEffects />
       <LinearGradient
         colors={gradientColors}
         start={{ x: 0, y: 0 }}
@@ -215,59 +208,55 @@ export const SettingsScreen: React.FC = () => {
       </LinearGradient>
 
       <ScrollView style={styles.scrollView} contentContainerStyle={[styles.scrollViewContent, { paddingBottom: 125 }]}>
-        {/* Profile Section - Premium At the Top */}
-        <View style={styles.profileSection}>
-          <TouchableOpacity
-            style={[styles.profileAvatarContainer, { borderColor: colors.primary + '30' }]}
-            onPress={handlePickImage}
-            activeOpacity={0.8}
-            accessibilityRole="button"
-            accessibilityLabel={t("a11y.profileImage")}
-            accessibilityHint={t("a11y.openLink")}
-          >
-            {userImage ? (
-              <Image source={{ uri: userImage }} style={styles.profileAvatar} />
-            ) : (
-              <View style={[styles.profileAvatarPlaceholder, { backgroundColor: colors.primary + '10' }]}>
-                {userName ? (
-                  <Text style={[styles.avatarText, { color: colors.primary }]}>{userName.charAt(0).toUpperCase()}</Text>
-                ) : (
-                  <User size={36} color={colors.primary} />
-                )}
-                <View style={[styles.cameraIconBox, { backgroundColor: colors.primary }]}>
-                  <Camera size={14} color="#FFFFFF" />
+        {/* Profile Section - Premium At the Top wrapped in GlassCard */}
+        <View style={{ paddingHorizontal: 16, marginTop: 24 }}>
+          <GlassCard contentStyle={styles.profileCardContent}>
+            <TouchableOpacity
+              style={[styles.profileAvatarContainer, { borderColor: colors.primary + '30' }]}
+              onPress={handlePickImage}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel={t("a11y.profileImage")}
+              accessibilityHint={t("a11y.openLink")}
+            >
+              {userImage ? (
+                <Image source={{ uri: userImage }} style={styles.profileAvatar} />
+              ) : (
+                <View style={[styles.profileAvatarPlaceholder, { backgroundColor: colors.primary + '10' }]}>
+                  {userName ? (
+                    <Text style={[styles.avatarText, { color: colors.primary }]}>{userName.charAt(0).toUpperCase()}</Text>
+                  ) : (
+                    <User size={36} color={colors.primary} />
+                  )}
+                  <View style={[styles.cameraIconBox, { backgroundColor: colors.primary }]}>
+                    <Camera size={14} color="#FFFFFF" />
+                  </View>
                 </View>
-              </View>
-            )}
-          </TouchableOpacity>
+              )}
+            </TouchableOpacity>
 
-          <View style={styles.profileInfo}>
-            <TextInput
-              style={[styles.profileNameInput, { color: colors.text }]}
-              value={userName}
-              onChangeText={setUserName}
-              placeholder={t("settings.userNamePlaceholder")}
-              placeholderTextColor={colors.subText + '60'}
-              maxLength={20}
-              onFocus={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
-              accessibilityLabel={t("a11y.userNameInput")}
-            />
-            <Text style={[styles.profileSubtext, { color: colors.subText }]} accessibilityRole="text">
-              {t("settings.userNameDescription")}
-            </Text>
-          </View>
+            <View style={styles.profileInfo}>
+              <TextInput
+                style={[styles.profileNameInput, { color: colors.text }]}
+                value={userName}
+                onChangeText={setUserName}
+                placeholder={t("settings.userNamePlaceholder")}
+                placeholderTextColor={colors.subText + '60'}
+                maxLength={20}
+                onFocus={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
+                accessibilityLabel={t("a11y.userNameInput")}
+              />
+              <Text style={[styles.profileSubtext, { color: colors.subText }]} accessibilityRole="text">
+                {t("settings.userNameDescription")}
+              </Text>
+            </View>
+          </GlassCard>
         </View>
 
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>{t("settings.preferences")}</Text>
 
-          <View style={[styles.themeSectionContainer, {
-            backgroundColor: colors.card,
-            borderWidth: 1,
-            borderColor: colors.primary + '15',
-            borderLeftWidth: 4,
-            borderLeftColor: colors.primary
-          }]}>
+          <GlassCard style={{ marginBottom: 16 }}>
             <Text style={[styles.themeLabel, { color: colors.text }]} accessibilityRole="header">{t("settings.theme")}</Text>
             <View style={styles.themeOptionsContainer} accessibilityRole="radiogroup">
               {(["light", "dark", "system"] as const).map((mode) => (
@@ -276,7 +265,7 @@ export const SettingsScreen: React.FC = () => {
                   style={[
                     styles.modernThemeCard,
                     { backgroundColor: isDarkMode ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.02)" },
-                    themeMode === mode && { backgroundColor: colors.primary + '15', borderColor: colors.primary, borderWidth: 1.5 },
+                    themeMode === mode && { backgroundColor: colors.primary + '20', borderColor: colors.primary, borderWidth: 1.5 },
                   ]}
                   onPress={() => handleThemeChange(mode)}
                   activeOpacity={0.7}
@@ -295,84 +284,61 @@ export const SettingsScreen: React.FC = () => {
                 </TouchableOpacity>
               ))}
             </View>
+          </GlassCard>
 
-            <View style={[styles.settingRowNoBorder, { marginTop: 24 }]}>
-              <View style={[styles.settingIconContainer, { backgroundColor: (soundsEnabled ? colors.primary : colors.subText) + '15' }]}>
-                {soundsEnabled ? <Volume2 size={20} color={colors.primary} /> : <VolumeX size={20} color={colors.subText} />}
+          <GlassCard
+            style={{ marginBottom: 12 }}
+            contentStyle={{ padding: 0 }}
+          >
+            <TouchableOpacity
+              style={styles.settingItemInner}
+              onPress={handleNavigateToAISettings}
+              accessibilityRole="button"
+              accessibilityLabel={`${t("settings.ai.title")}, ${t("settings.ai.description")}`}
+            >
+              <View style={[styles.settingIconContainer, { backgroundColor: colors.primary + '15' }]}>
+                <BrainCircuit size={20} color={colors.primary} />
               </View>
               <View style={styles.settingContent}>
-                <Text style={[styles.settingLabel, { color: colors.text }]}>{t("settings.uiSounds")}</Text>
-                <Text style={[styles.settingDescription, { color: colors.subText }]}>{t("settings.uiSoundsDescription")}</Text>
+                <Text style={[styles.settingLabel, { color: colors.text, fontWeight: '700' }]}>{t("settings.ai.title")}</Text>
+                <Text style={[styles.settingDescription, { color: colors.subText }]}>{t("settings.ai.description")}</Text>
               </View>
-              <Switch
-                value={soundsEnabled}
-                onValueChange={(value) => {
-                  setSoundsEnabled(value);
-                  if (value) soundService.playComplete();
-                  else soundService.playClick();
-                }}
-                trackColor={{ false: "#767577", true: colors.primary + '80' }}
-                thumbColor={soundsEnabled ? colors.primary : "#f4f3f4"}
-                accessibilityRole="switch"
-                accessibilityLabel={t("settings.uiSounds")}
-              />
-            </View>
-          </View>
-
-          <TouchableOpacity
-            style={[styles.settingItem, { backgroundColor: colors.card, borderLeftWidth: 4, borderLeftColor: colors.primary }]}
-            onPress={handleNavigateToAISettings}
-            accessibilityRole="button"
-            accessibilityLabel={`${t("settings.ai.title")}, ${t("settings.ai.description")}`}
-          >
-            <View style={[styles.settingIconContainer, { backgroundColor: colors.primary + '15' }]}>
-              <BrainCircuit size={20} color={colors.primary} />
-            </View>
-            <View style={styles.settingContent}>
-              <Text style={[styles.settingLabel, { color: colors.text, fontWeight: '700' }]}>{t("settings.ai.title")}</Text>
-              <Text style={[styles.settingDescription, { color: colors.subText }]}>{t("settings.ai.description")}</Text>
-            </View>
-            <ChevronRight size={20} color={colors.subText} opacity={0.5} />
-          </TouchableOpacity>
-
-
+              <ChevronRight size={20} color={colors.subText} opacity={0.5} />
+            </TouchableOpacity>
+          </GlassCard>
 
           {[
             { label: "settings.theme", desc: "settings.customizeYourExperience", icon: Paintbrush, color: "#A855F7", onPress: handleNavigateToThemeSettings },
             { label: "settings.language", desc: "settings.languageDescription", icon: Languages, color: "#3B82F6", onPress: handleOpenLanguageModal },
             { label: "settings.backup", desc: "settings.backupDescription", icon: CloudUpload, color: "#10B981", onPress: handleNavigateToBackupSettings },
           ].map((item, idx) => (
-            <TouchableOpacity
-              key={idx}
-              style={[styles.settingItem, { backgroundColor: colors.card, borderLeftWidth: 4, borderLeftColor: item.color }]}
-              onPress={item.onPress}
-              accessibilityRole="button"
-              accessibilityLabel={`${t(item.label)}, ${t(item.desc)}`}
-            >
-              <View style={[styles.settingIconContainer, { backgroundColor: item.color + '15' }]}>
-                <item.icon size={20} color={item.color} />
-              </View>
-              <View style={styles.settingContent}>
-                <Text style={[styles.settingLabel, { color: colors.text }]}>{t(item.label)}</Text>
-                <Text style={[styles.settingDescription, { color: colors.subText }]}>{t(item.desc)}</Text>
-              </View>
-              <ChevronRight size={20} color={colors.subText} opacity={0.5} />
-            </TouchableOpacity>
+            <GlassCard key={idx} style={{ marginBottom: 12 }} contentStyle={{ padding: 0 }}>
+              <TouchableOpacity
+                style={styles.settingItemInner}
+                onPress={item.onPress}
+                accessibilityRole="button"
+                accessibilityLabel={`${t(item.label)}, ${t(item.desc)}`}
+              >
+                <View style={[styles.settingIconContainer, { backgroundColor: item.color + '15' }]}>
+                  <item.icon size={20} color={item.color} />
+                </View>
+                <View style={styles.settingContent}>
+                  <Text style={[styles.settingLabel, { color: colors.text }]}>{t(item.label)}</Text>
+                  <Text style={[styles.settingDescription, { color: colors.subText }]}>{t(item.desc)}</Text>
+                </View>
+                <ChevronRight size={20} color={colors.subText} opacity={0.5} />
+              </TouchableOpacity>
+            </GlassCard>
           ))}
 
           <TouchableOpacity
-            style={[styles.resetCard, { borderColor: '#EF4444' + '30' }]}
+            style={[styles.resetCard, { borderColor: '#EF4444' + '80', borderWidth: 1.5, backgroundColor: '#EF4444' + '10' }]}
             onPress={handleResetAllData}
             activeOpacity={0.8}
             accessibilityRole="button"
             accessibilityLabel={`${t("settings.resetAllData")}, ${t("settings.resetAllDataDescription")}`}
           >
-            <LinearGradient
-              colors={['#EF4444' + '15', 'transparent']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.resetGradient}
-            >
+            <View style={styles.resetGradient}>
               <View style={[styles.settingIconContainer, { backgroundColor: "#EF4444" + '20' }]}>
                 <Trash2 size={20} color="#EF4444" />
               </View>
@@ -380,15 +346,15 @@ export const SettingsScreen: React.FC = () => {
                 <Text style={[styles.settingLabel, { color: "#EF4444", fontWeight: '700' }]}>{t("settings.resetAllData")}</Text>
                 <Text style={[styles.settingDescription, { color: colors.subText }]}>{t("settings.resetAllDataDescription")}</Text>
               </View>
-            </LinearGradient>
+            </View>
           </TouchableOpacity>
         </View>
 
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: colors.text }]} accessibilityRole="header">{t("settings.about")}</Text>
-          <TouchableOpacity 
-            activeOpacity={1} 
-            onPress={handleLogoPress} 
+          <TouchableOpacity
+            activeOpacity={1}
+            onPress={handleLogoPress}
             style={styles.logoContainer}
             accessibilityRole="imagebutton"
             accessibilityLabel={t("a11y.easterEggHint")}
@@ -404,20 +370,21 @@ export const SettingsScreen: React.FC = () => {
             { label: "settings.about", desc: "settings.versionAndAppInformation", icon: Layout, color: "#6366F1", onPress: handleNavigateToAbout },
             { label: "settings.privacyPolicy", desc: "settings.howWeHandleYourData", icon: Lock, color: "#10B981", onPress: handleNavigateToPrivacyPolicy },
           ].map((item, idx) => (
-            <TouchableOpacity
-              key={idx}
-              style={[styles.settingItem, { backgroundColor: colors.card, borderLeftWidth: 4, borderLeftColor: item.color }]}
-              onPress={item.onPress}
-            >
-              <View style={[styles.settingIconContainer, { backgroundColor: item.color + '15' }]}>
-                <item.icon size={20} color={item.color} />
-              </View>
-              <View style={styles.settingContent}>
-                <Text style={[styles.settingLabel, { color: colors.text }]}>{t(item.label)}</Text>
-                <Text style={[styles.settingDescription, { color: colors.subText }]}>{t(item.desc)}</Text>
-              </View>
-              <ChevronRight size={20} color={colors.subText} opacity={0.5} />
-            </TouchableOpacity>
+            <GlassCard key={idx} style={{ marginBottom: 12 }} contentStyle={{ padding: 0 }}>
+              <TouchableOpacity
+                style={styles.settingItemInner}
+                onPress={item.onPress}
+              >
+                <View style={[styles.settingIconContainer, { backgroundColor: item.color + '15' }]}>
+                  <item.icon size={20} color={item.color} />
+                </View>
+                <View style={styles.settingContent}>
+                  <Text style={[styles.settingLabel, { color: colors.text }]}>{t(item.label)}</Text>
+                  <Text style={[styles.settingDescription, { color: colors.subText }]}>{t(item.desc)}</Text>
+                </View>
+                <ChevronRight size={20} color={colors.subText} opacity={0.5} />
+              </TouchableOpacity>
+            </GlassCard>
           ))}
         </View>
       </ScrollView>
@@ -449,7 +416,12 @@ const styles = StyleSheet.create({
   scrollViewContent: { paddingBottom: 0 },
   section: { marginTop: 24, paddingHorizontal: 16, marginBottom: 24 },
   sectionTitle: { fontSize: 18, fontWeight: "600", marginBottom: 16 },
-  settingItem: { flexDirection: "row", alignItems: "center", padding: 16, borderRadius: 12, marginBottom: 12 },
+  settingItemInner: { 
+    flexDirection: "row", 
+    alignItems: "center", 
+    padding: 16,
+    width: '100%' 
+  },
   settingIconContainer: { width: 40, height: 40, borderRadius: 20, justifyContent: "center", alignItems: "center", marginRight: 16 },
   settingContent: { flex: 1 },
   settingLabel: { fontSize: 16, fontWeight: "500", marginBottom: 2 },
@@ -496,12 +468,10 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     marginTop: 4,
   },
-  profileSection: {
+  profileCardContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    marginTop: 24,
-    marginBottom: 12,
+    padding: 16,
     gap: 20,
   },
   profileAvatarContainer: {

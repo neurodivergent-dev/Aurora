@@ -16,6 +16,9 @@ export default {
     update: 'Güncelle',
     create: 'Oluştur',
     language: 'tr',
+    settings: 'Ayarlar',
+    error: 'Hata',
+    retry: 'Tekrar Dene',
     errorBoundary: {
       title: 'Ups! Bir Şeyler Ters Gitti',
       description: 'Beklenmedik bir hata oluştu. Uygulamayı yeniden başlatmayı veya tekrar denemeyi deneyebilirsiniz.',
@@ -245,7 +248,7 @@ export default {
     effectFlow: 'Siber Akış',
     effectBlackhole: 'Kozmik Kara Delik',
     effectStardust: 'Yıldız Tozu',
-    effectNeural: 'Yapay Sinir Ağı',
+    effectNeon: 'Neon Aura',
     effectDna: 'DNA Modeli',
     effectWinamp: 'Winamp Viz',
     effectNone: 'Yok',
@@ -309,6 +312,7 @@ export default {
     library: 'Kitaplık',
     playlists: 'Listeler',
     ai: 'AI DJ',
+    visualizer: 'Görselleştirici',
     settings: 'Ayarlar',
   },
   playlist_screen: {

@@ -6,8 +6,11 @@ import {
   ScrollView,
   TouchableOpacity,
   TextInput,
+  Dimensions,
 } from "react-native";
+const { width } = Dimensions.get("window");
 import { Play, Shuffle, Search, Music } from "lucide-react-native";
+import { BlurView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
@@ -19,10 +22,11 @@ import * as Haptics from "expo-haptics";
 
 import { TrackItem } from "../components/TrackItem";
 import { EmptyState } from "../components/EmptyState";
+import { GlassCard } from "../components/GlassCard";
 
 export const HomeScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
-  const { colors } = useTheme();
+  const { colors, isDarkMode } = useTheme();
   const { t } = useTranslation();
   const { 
     playlist, currentTrack, isPlaying, play, pause, 
@@ -113,48 +117,66 @@ export const HomeScreen: React.FC = () => {
 
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
 
-          {/* Featured Action Container */}
-          <Animated.View entering={FadeInDown.delay(100)} style={[styles.heroCard, { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }]}>
-            <View style={styles.heroInfo}>
-              <Text style={[styles.heroLabel, { color: colors.primary }]}>{t("home.playlists").toUpperCase()}</Text>
-              <Text style={[styles.heroTitle, { color: colors.text }]}>{t("themeSettings.default")}</Text>
-              <Text style={[styles.heroSubtitle, { color: colors.subText }]}>{playlist.length} {t("home.playlists")}</Text>
-            </View>
-            <TouchableOpacity
-              style={[styles.playBtn, { backgroundColor: colors.primary }]}
-              onPress={() => {
-                if (playlist.length > 0) {
-                  setCurrentTrack(playlist[0]);
-                  play();
-                }
-              }}
+          {/* Featured Action Container (Glassmorphism) */}
+          <Animated.View entering={FadeInDown.delay(100)} style={styles.heroWrapper}>
+            <GlassCard
+              style={styles.heroCardContainer}
+              contentStyle={styles.heroCardContent}
             >
-              <Play size={24} color="#FFFFFF" fill="#FFFFFF" style={{ marginLeft: 4 }} />
-            </TouchableOpacity>
+              <View style={styles.heroInfo}>
+                <Text style={[styles.heroLabel, { color: colors.primary }]}>{t("home.playlists").toUpperCase()}</Text>
+                <Text style={[styles.heroTitle, { color: colors.text }]}>{t("themeSettings.default")}</Text>
+                <Text style={[styles.heroSubtitle, { color: colors.subText }]}>{playlist.length} {t("home.playlists")}</Text>
+              </View>
+              <TouchableOpacity
+                style={[styles.playBtn, { backgroundColor: colors.primary }]}
+                onPress={() => {
+                  if (playlist.length > 0) {
+                    setCurrentTrack(playlist[0]);
+                    play();
+                  }
+                }}
+              >
+                <Play size={24} color="#FFFFFF" fill="#FFFFFF" style={{ marginLeft: 4 }} />
+              </TouchableOpacity>
+            </GlassCard>
           </Animated.View>
 
-          {/* Quick Actions */}
+          {/* Quick Actions (Glassmorphism) */}
           <View style={styles.actionRow}>
-            <TouchableOpacity
-              style={[
-                styles.actionBtn,
-                { backgroundColor: isShuffled ? colors.primary + '20' : colors.card, borderColor: isShuffled ? colors.primary : colors.border, borderWidth: 1 }
-              ]}
-              onPress={() => {
-                toggleShuffle();
-              }}
-            >
-              <Shuffle size={20} color={isShuffled ? colors.primary : colors.text} />
-              <Text style={[styles.actionText, { color: isShuffled ? colors.primary : colors.text }]}>{t("home.shuffle")}</Text>
-            </TouchableOpacity>
+            <View style={styles.actionWrapper}>
+              <GlassCard
+                isHighlighted={isShuffled}
+                intensity={isShuffled ? 60 : (isDarkMode ? 25 : 45)}
+                style={styles.actionBtnContainer as any}
+                contentStyle={styles.actionBtnContent}
+              >
+                <TouchableOpacity
+                  style={styles.actionInner}
+                  onPress={() => {
+                    toggleShuffle();
+                  }}
+                >
+                  <Shuffle size={20} color={isShuffled ? colors.primary : colors.text} />
+                  <Text style={[styles.actionText, { color: isShuffled ? colors.primary : colors.text }]}>{t("home.shuffle")}</Text>
+                </TouchableOpacity>
+              </GlassCard>
+            </View>
 
-            <TouchableOpacity
-              style={[styles.actionBtn, { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }]}
-              onPress={() => useMusicStore.getState().loadLocalMusic()}
-            >
-              <Music size={20} color={colors.primary} />
-              <Text style={[styles.actionText, { color: colors.text }]}>{t("home.addLocalMusic")}</Text>
-            </TouchableOpacity>
+            <View style={styles.actionWrapper}>
+              <GlassCard
+                style={styles.actionBtnContainer}
+                contentStyle={styles.actionBtnContent}
+              >
+                <TouchableOpacity
+                  style={styles.actionInner}
+                  onPress={() => useMusicStore.getState().loadLocalMusic()}
+                >
+                  <Music size={20} color={colors.primary} />
+                  <Text style={[styles.actionText, { color: colors.text }]}>{t("home.addLocalMusic")}</Text>
+                </TouchableOpacity>
+              </GlassCard>
+            </View>
           </View>
 
           {/* Tracks List */}
@@ -180,7 +202,9 @@ export const HomeScreen: React.FC = () => {
             })}
 
             {filteredPlaylist.length === 0 && (
-              <EmptyState />
+              <View style={{ width: width, marginLeft: -20, alignItems: 'center', justifyContent: 'center' }}>
+                <EmptyState />
+              </View>
             )}
 
             {/* Standard padding for MiniPlayer / Action Bar */}
@@ -262,19 +286,20 @@ const styles = StyleSheet.create({
     fontSize: 16,
     zIndex: 1,
   },
-  heroCard: {
-    flexDirection: 'row',
+  heroWrapper: {
     borderRadius: 24,
+    marginBottom: 20,
+    marginTop: 10,
+    overflow: 'hidden',
+  },
+  heroCardContainer: {
+    borderRadius: 24,
+  },
+  heroCardContent: {
+    flexDirection: 'row',
     padding: 24,
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 20,
-    marginTop: 10,
-    elevation: 4,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
   },
   heroInfo: {
     flex: 1,
@@ -312,11 +337,24 @@ const styles = StyleSheet.create({
     gap: 12,
     marginBottom: 24,
   },
-  actionBtn: {
+  actionWrapper: {
     flex: 1,
-    flexDirection: 'row',
-    height: 54,
     borderRadius: 18,
+    overflow: 'hidden',
+  },
+  actionBtnContainer: {
+    borderRadius: 18,
+  },
+  actionBtnContent: {
+    height: 54,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 0,
+  },
+  actionInner: {
+    flex: 1,
+    width: '100%',
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,

@@ -86,7 +86,7 @@ export const AURORA_SYSTEM_PROMPT = ({
         2. SET_APP_THEME: (AURORA_COMMAND:SET_APP_THEME:{"themeId": "ID"})
         3. SET_LANGUAGE: (AURORA_COMMAND:SET_LANGUAGE:{"lang": "tr"|"en"})
         10. SET_BACKGROUND_EFFECT: (AURORA_COMMAND:SET_BACKGROUND_EFFECT:{"effect": "EFFECT_NAME"})
-            - EFFECTS: bokeh, quantum, crystals, tesseract, aurora, matrix, vortex, grid, silk, prism, nebula, flow, blackhole, stardust, neural, dna, winamp
+            - EFFECTS: bokeh, quantum, crystals, tesseract, aurora, matrix, vortex, grid, silk, prism, nebula, flow, blackhole, stardust, neon, dna, winamp
         12. PLAY_MUSIC: (AURORA_COMMAND:PLAY_MUSIC:{"trackId": "..."})
         13. PAUSE_MUSIC: (AURORA_COMMAND:PAUSE_MUSIC)
         14. SET_VOLUME: (AURORA_COMMAND:SET_VOLUME:{"level": 0.0-1.0})

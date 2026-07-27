@@ -16,7 +16,6 @@ const EasterEggScreen = () => {
   }, []);
 
   const handleRefresh = () => {
-    soundService?.playClick();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     setRefreshId(prev => prev + 1);
   };
@@ -24,18 +23,18 @@ const EasterEggScreen = () => {
   return (
     <View style={styles.container}>
       <StatusBar hidden />
-      
+
       {/* WebGL Raymarching Manifold Background */}
-      <ManifoldBackground 
-        primaryColor={colors.primary} 
-        accentColor={colors.secondary || colors.info} 
+      <ManifoldBackground
+        primaryColor={colors.primary}
+        accentColor={colors.secondary || colors.info}
         refreshId={refreshId}
       />
-      
+
       <SafeAreaView style={styles.overlay}>
         <View style={styles.topRow}>
-          <TouchableOpacity 
-            style={styles.circleButton} 
+          <TouchableOpacity
+            style={styles.circleButton}
             onPress={() => router.back()}
             accessibilityRole="button"
             accessibilityLabel="Go Back"
@@ -43,8 +42,8 @@ const EasterEggScreen = () => {
             <ArrowLeft color="#fff" size={24} />
           </TouchableOpacity>
 
-          <TouchableOpacity 
-            style={styles.circleButton} 
+          <TouchableOpacity
+            style={styles.circleButton}
             onPress={handleRefresh}
             accessibilityRole="button"
             accessibilityLabel="Refresh"
@@ -52,7 +51,7 @@ const EasterEggScreen = () => {
             <RefreshCw color="#fff" size={24} />
           </TouchableOpacity>
         </View>
-        
+
         <View style={styles.textContainer}>
           <View style={styles.titleWrapper}>
             <Terminal size={24} color={colors.primary} />
@@ -135,8 +134,5 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   }
 });
-
-// Sound service importunu düzelteyim (Dosya içinde eksik kalmasın)
-import { soundService } from '../services/SoundService';
 
 export default EasterEggScreen;

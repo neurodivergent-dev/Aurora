@@ -21,8 +21,6 @@ interface AIState {
   chatMessages: ChatMessage[];
   customSystemPrompt: string | null;
   pollinationsApiKey: string | null;
-  chatSoundsEnabled: boolean;
-  chatSoundType: 'pop' | 'digital' | 'minimal';
   imageProvider: 'pollinations' | 'local';
   localSdModel: string;
   setImageProvider: (provider: 'pollinations' | 'local') => void;
@@ -44,8 +42,6 @@ interface AIState {
   deleteChatMessage: (id: string) => void;
   deleteChatMessages: (ids: string[]) => void;
   setCustomSystemPrompt: (prompt: string | null) => void;
-  setChatSoundsEnabled: (enabled: boolean) => void;
-  setChatSoundType: (type: 'pop' | 'digital' | 'minimal') => void;
 }
 
 
@@ -61,8 +57,6 @@ export const useAIStore = create<AIState>()(
       chatMessages: [],
       customSystemPrompt: null,
       pollinationsApiKey: null,
-      chatSoundsEnabled: true,
-      chatSoundType: 'pop',
       localSdIp: '192.168.1.203',
       localSdPort: '7860',
       localSdModel: 'jaggernautxl.safetensors',
@@ -156,8 +150,6 @@ export const useAIStore = create<AIState>()(
       setCustomSystemPrompt: (prompt: string | null) => {
         set({ customSystemPrompt: prompt });
       },
-      setChatSoundsEnabled: (enabled: boolean) => set({ chatSoundsEnabled: enabled }),
-      setChatSoundType: (type: 'pop' | 'digital' | 'minimal') => set({ chatSoundType: type }),
     }),
     {
       name: STORAGE_KEYS.AI_STORE,
@@ -170,8 +162,6 @@ export const useAIStore = create<AIState>()(
         localSdModel: state.localSdModel,
         chatMessages: state.chatMessages,
         customSystemPrompt: state.customSystemPrompt,
-        chatSoundsEnabled: state.chatSoundsEnabled,
-        chatSoundType: state.chatSoundType,
         localSdIp: state.localSdIp,
         localSdPort: state.localSdPort,
       }),

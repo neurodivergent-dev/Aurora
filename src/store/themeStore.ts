@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ThemeOption, getThemeById, THEMES } from '../constants/themes';
 
 type ThemeMode = 'light' | 'dark' | 'system';
-export type BackgroundEffectType = 'none' | 'bokeh' | 'quantum' | 'crystals' | 'tesseract' | 'aurora' | 'matrix' | 'vortex' | 'grid' | 'silk' | 'prism' | 'nebula' | 'flow' | 'blackhole' | 'stardust' | 'neural' | 'dna' | 'winamp';
+export type BackgroundEffectType = 'none' | 'bokeh' | 'quantum' | 'crystals' | 'tesseract' | 'aurora' | 'matrix' | 'vortex' | 'grid' | 'silk' | 'prism' | 'nebula' | 'flow' | 'blackhole' | 'stardust' | 'neon' | 'dna' | 'winamp';
 
 const lightBase = {
   background: '#F0F2F5',
@@ -39,11 +39,8 @@ interface ThemeState {
   isDarkMode: boolean;
   themeId: string;
   colors: ThemeOption['colors'];
-  soundsEnabled: boolean;
-  ambientSound: 'none';
   backgroundEffect: BackgroundEffectType;
   customThemes: ThemeOption[];
-  soundTrigger: { type: 'complete' | 'delete' | 'undo' | 'click' | 'fanfare' | 'timer', timestamp: number } | null;
 
   setThemeMode: (mode: ThemeMode) => void;
   setIsDarkMode: (isDark: boolean) => void;
@@ -51,10 +48,7 @@ interface ThemeState {
   setThemeId: (id: string) => void;
   addCustomTheme: (theme: ThemeOption) => void;
   removeCustomTheme: (id: string) => void;
-  setSoundsEnabled: (enabled: boolean) => void;
-  setAmbientSound: (sound: 'none') => void;
   setBackgroundEffect: (effect: BackgroundEffectType) => void;
-  triggerSound: (type: 'complete' | 'delete' | 'undo' | 'click' | 'fanfare' | 'timer') => void;
   getActiveTheme: () => ThemeOption;
 }
 
@@ -65,9 +59,6 @@ export const useThemeStore = create<ThemeState>()(
       isDarkMode: false,
       themeId: 'default',
       colors: getThemeById('default').colors,
-      soundsEnabled: true,
-      ambientSound: 'none',
-      soundTrigger: null,
       backgroundEffect: 'bokeh',
       customThemes: [],
 
@@ -195,20 +186,8 @@ export const useThemeStore = create<ThemeState>()(
         }
       },
 
-      setSoundsEnabled: (enabled: boolean) => set({
-        soundsEnabled: enabled
-      }),
-
-      setAmbientSound: (sound: 'none') => set({
-        ambientSound: sound
-      }),
-
       setBackgroundEffect: (effect: BackgroundEffectType) => set({
         backgroundEffect: effect,
-      }),
-
-      triggerSound: (type: 'complete' | 'delete' | 'undo' | 'click' | 'fanfare' | 'timer') => set({
-        soundTrigger: { type, timestamp: Date.now() }
       }),
 
       getActiveTheme: () => {

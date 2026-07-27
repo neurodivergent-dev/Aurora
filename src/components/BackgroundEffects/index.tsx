@@ -19,7 +19,7 @@ import { AtomicSystem } from './effects/AtomicSystem';
 import { Tesseract4D } from './effects/Tesseract4D';
 import { BlackHole } from './effects/BlackHole';
 import { Stardust } from './effects/Stardust';
-import { NeuralNetwork } from './effects/NeuralNetwork';
+import { NeonAura } from './effects/NeonAura';
 import { DNAStructure } from './effects/DNAStructure';
 import { WinampVisualizer } from './effects/WinampVisualizer';
 import { SaturnBackground } from './effects/SaturnBackground';
@@ -54,7 +54,7 @@ export const BackgroundEffects: React.FC<BackgroundEffectsProps> = ({ customColo
       tesseract: <Tesseract4D activeColor={activeColor} />,
       blackhole: <BlackHole activeColor={activeColor} />,
       stardust: <Stardust activeColor={activeColor} />,
-      neural: <NeuralNetwork activeColor={activeColor} />,
+      neon: <NeonAura activeColor={activeColor} />,
       dna: <DNAStructure activeColor={activeColor} />,
       winamp: <WinampVisualizer activeColor={activeColor} />,
       none: null,

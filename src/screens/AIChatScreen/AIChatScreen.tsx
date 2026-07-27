@@ -32,7 +32,6 @@ import { useAIChat } from './hooks/useAIChat';
 import { useVoiceInput } from './hooks/useVoiceInput';
 import { useSpeechOutput } from './hooks/useSpeechOutput';
 import { useThemeStore } from '../../store/themeStore';
-import { soundService } from '../../services/SoundService';
 import { ThemeColors } from '../../types/chat';
 
 const TypingIndicator = ({ colors, isDarkMode }: { colors: ThemeColors, isDarkMode: boolean }) => {
@@ -87,7 +86,7 @@ const TypingIndicator = ({ colors, isDarkMode }: { colors: ThemeColors, isDarkMo
 const AIChatScreen = () => {
   const { colors, isDarkMode } = useTheme();
   const { t } = useTranslation();
-  const { chatMessages, chatSoundsEnabled, chatSoundType, activeProvider, groqModel, setActiveProvider, setGroqModel } = useAIStore();
+  const { chatMessages, activeProvider, groqModel, setActiveProvider, setGroqModel } = useAIStore();
   const { ollamaModel, ollamaCloudMode } = useOllamaStore();
   const insets = useSafeAreaInsets();
   const flatListRef = useRef<FlashListRef<ChatMessage>>(null);
@@ -111,7 +110,18 @@ const AIChatScreen = () => {
   } = useAIChat();
 
   // Voice hooks
-  const { isRecording, isProcessing, startRecording, stopRecording } = useVoiceInput();
+  const { 
+    isRecording, 
+    isProcessing, 
+    isGroqError, 
+    isSpeechError, 
+    isMicPermissionError, 
+    setIsGroqError, 
+    setIsSpeechError, 
+    setIsMicPermissionError, 
+    startRecording, 
+    stopRecording 
+  } = useVoiceInput();
   const { isSpeaking, speakingMessageId, speakText, stopSpeaking } = useSpeechOutput();
   const lastSpokenMsgId = useRef<string | null>(null);
   const prevMsgCount = useRef(chatMessages.length);
@@ -246,12 +256,10 @@ const AIChatScreen = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setActiveProvider(provider);
     setShowModelSelector(false);
-    soundService.playClick();
   };
 
   const handleQuickModelChange = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    soundService.playClick();
     // Cycle through providers
     const nextProvider = activeProvider === 'gemini' ? 'groq' : activeProvider === 'groq' ? 'ollama' : 'gemini';
     handleModelChange(nextProvider);
@@ -262,12 +270,12 @@ const AIChatScreen = () => {
       const text = await stopRecording();
       if (text) {
         // Automatically send the transcribed text
-        handleSend(text, setInputText, chatSoundsEnabled, chatSoundType);
+        handleSend(text, setInputText, true, 'default');
       }
     } else {
       await startRecording();
     }
-  }, [isRecording, startRecording, stopRecording, handleSend, setInputText, chatSoundsEnabled, chatSoundType]);
+  }, [isRecording, startRecording, stopRecording, handleSend, setInputText]);
 
   const renderMessage = useCallback(({ item }: { item: ChatMessage }) => {
     const isAi = item.role === 'model';
@@ -567,7 +575,7 @@ const AIChatScreen = () => {
                 contentContainerStyle={styles.listContent}
                 {...({ estimatedItemSize: 100 } as any)}
                 onContentSizeChange={() => {
-                  if (!showScrollToBottom && flatListRef.current) {
+                  if (flatListRef.current && !showScrollToBottom) {
                     flatListRef.current.scrollToEnd({ animated: true });
                   }
                 }}
@@ -639,7 +647,7 @@ const AIChatScreen = () => {
                   />
                   <TouchableOpacity
                     onPress={() => {
-                      handleSend(inputText, setInputText, chatSoundsEnabled, chatSoundType);
+                      handleSend(inputText, setInputText, true, 'default');
                     }}
                     disabled={!inputText.trim() || isLoading}
                     style={[styles.sendButton, { backgroundColor: inputText.trim() && !isLoading ? colors.primary : colors.subText + '20' }]}
@@ -685,17 +693,45 @@ const AIChatScreen = () => {
       />
 
       <CustomAlert
-        visible={deleteAlertVisible}
-        title={selectedIds.length > 1 ? `${selectedIds.length} ${t('common.selected')}` : t('common.delete')}
-        message={t('settings.ai.chat.deleteMessageConfirm') || (selectedIds.length > 1 ? "Are you sure you want to delete selected messages?" : "Are you sure you want to delete this message?")}
-        type="danger"
-        confirmText={t('common.delete')}
-        cancelText={t('common.cancel')}
-        onConfirm={confirmDeleteSelected}
-        onCancel={() => {
-          setDeleteAlertVisible(false);
-          if (!isSelectionMode) setSelectedIds([]);
+        visible={isGroqError}
+        title={t('common.error')}
+        message={t('settings.ai.chat.groqKeyRequired')}
+        type="warning"
+        confirmText={t('common.settings')}
+        cancelText={t('common.close')}
+        onConfirm={() => {
+          setIsGroqError(false);
+          router.push('/ai-settings');
         }}
+        onCancel={() => setIsGroqError(false)}
+      />
+
+      <CustomAlert
+        visible={isSpeechError}
+        title={t('common.error')}
+        message={t('settings.ai.chat.speechError')}
+        type="danger"
+        confirmText={t('common.retry')}
+        cancelText={t('common.close')}
+        onConfirm={() => {
+          setIsSpeechError(false);
+          startRecording();
+        }}
+        onCancel={() => setIsSpeechError(false)}
+      />
+
+      <CustomAlert
+        visible={isMicPermissionError}
+        title={t('common.error')}
+        message={t('settings.ai.chat.micPermissionDenied')}
+        type="warning"
+        confirmText={t('common.settings')}
+        cancelText={t('common.close')}
+        onConfirm={() => {
+          setIsMicPermissionError(false);
+          // In actual app, might want to link to system settings
+        }}
+        onCancel={() => setIsMicPermissionError(false)}
       />
     </TouchableOpacity>
   );

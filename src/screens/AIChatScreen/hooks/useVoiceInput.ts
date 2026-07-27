@@ -10,6 +10,9 @@ export const useVoiceInput = () => {
   const { t, i18n } = useTranslation();
   const [isRecording, setIsRecording] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isGroqError, setIsGroqError] = useState(false);
+  const [isSpeechError, setIsSpeechError] = useState(false);
+  const [isMicPermissionError, setIsMicPermissionError] = useState(false);
 
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY, (status) => {
     // Status listener for debugging
@@ -20,7 +23,7 @@ export const useVoiceInput = () => {
     try {
       const granted = await requestMicrophonePermission();
       if (!granted) {
-        Alert.alert(t('settings.ai.chat.micPermissionDenied'));
+        setIsMicPermissionError(true);
         return;
       }
 
@@ -76,9 +79,9 @@ export const useVoiceInput = () => {
       logger.error(`Stop error: ${error}`, 'useVoiceInput');
 
       if (error.message === 'GROQ_KEY_REQUIRED') {
-        Alert.alert(t('settings.ai.chat.groqKeyRequired'));
+        setIsGroqError(true);
       } else {
-        Alert.alert(t('settings.ai.chat.speechError'));
+        setIsSpeechError(true);
       }
       return null;
     }
@@ -87,6 +90,12 @@ export const useVoiceInput = () => {
   return {
     isRecording,
     isProcessing,
+    isGroqError,
+    isSpeechError,
+    isMicPermissionError,
+    setIsGroqError,
+    setIsSpeechError,
+    setIsMicPermissionError,
     startRecording,
     stopRecording,
   };

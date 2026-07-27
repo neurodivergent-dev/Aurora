@@ -16,6 +16,9 @@ export default {
     update: '更新',
     create: '作成',
     language: 'ja',
+    settings: '設定',
+    error: 'エラー',
+    retry: '再試行',
     errorBoundary: {
       title: 'おっと！何かが上手くいかなかったようです',
       description: '予期しないエラーが発生しました。アプリを再起動するか、もう一度お試しください。',

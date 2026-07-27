@@ -16,6 +16,8 @@ import { useTheme } from "../src/components/ThemeProvider";
 import { CustomAlert } from "../src/components/CustomAlert";
 import ThemedButton from "../src/components/ThemedButton";
 import { ChevronLeft, Palette, Box, Sparkles, Waves, CircleOff, Atom, Hexagon, Star, ChevronDown, Activity, Wind, Grid3X3, Music, Volume2, Trees, CloudRain, Moon, Bell, Zap, Circle, Trash2 } from "lucide-react-native";
+import { GlassCard } from "../src/components/GlassCard";
+import { BackgroundEffects } from "../src/components/BackgroundEffects/";
 import Animated, { FadeIn, FadeOut, Layout, FadeInDown } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import { BackgroundEffectType } from "../src/store/themeStore";
@@ -72,7 +74,7 @@ export default function ThemeSettingsScreen() {
   };
 
   const [openSections, setOpenSections] = React.useState<Record<string, boolean>>({
-    themes: false,
+    themes: true,
     effects: false,
     preview: false
   });
@@ -101,31 +103,36 @@ export default function ThemeSettingsScreen() {
     children: React.ReactNode,
     isOpen: boolean
   }) => (
-    <View style={[styles.sectionWrapper, { backgroundColor: colors.card, borderColor: colors.border }]}>
-      <TouchableOpacity
-        style={styles.sectionHeader}
-        onPress={() => toggleSection(id)}
-        activeOpacity={0.7}
+    <View style={styles.sectionWrapper}>
+      <GlassCard
+        style={{ flex: 1 }}
+        contentStyle={{ padding: 0 }}
       >
-        <View style={styles.sectionHeaderLeft}>
-          <View style={[styles.sectionIconContainer, { backgroundColor: colors.primary + '15' }]}>
-            <Icon size={20} color={colors.primary} />
-          </View>
-          <Text style={[styles.sectionTitleText, { color: colors.text }]}>{title}</Text>
-        </View>
-        <Animated.View style={{ transform: [{ rotate: isOpen ? '180deg' : '0deg' }] }}>
-          <ChevronDown size={20} color={colors.subText} />
-        </Animated.View>
-      </TouchableOpacity>
-
-      {isOpen && (
-        <Animated.View
-          layout={Layout.springify()}
-          style={styles.sectionContent}
+        <TouchableOpacity
+          style={styles.sectionHeader}
+          onPress={() => toggleSection(id)}
+          activeOpacity={0.7}
         >
-          {children}
-        </Animated.View>
-      )}
+          <View style={styles.sectionHeaderLeft}>
+            <View style={[styles.sectionIconContainer, { backgroundColor: colors.primary + '15', borderColor: colors.primary + '30', borderWidth: 1 }]}>
+              <Icon size={20} color={colors.primary} />
+            </View>
+            <Text style={[styles.sectionTitleText, { color: colors.text }]}>{title}</Text>
+          </View>
+          <Animated.View style={{ transform: [{ rotate: isOpen ? '180deg' : '0deg' }] }}>
+            <ChevronDown size={20} color={colors.subText} />
+          </Animated.View>
+        </TouchableOpacity>
+
+        {isOpen && (
+          <Animated.View
+            layout={Layout.springify()}
+            style={styles.sectionContent}
+          >
+            {children}
+          </Animated.View>
+        )}
+      </GlassCard>
     </View>
   );
 
@@ -151,6 +158,8 @@ export default function ThemeSettingsScreen() {
       <SafeAreaView
         style={[styles.container, { backgroundColor: colors.background }]}
       >
+        <BackgroundEffects />
+        
         <LinearGradient
           colors={[colors.primary, colors.secondary || colors.primary]}
           start={{ x: 0, y: 0 }}
@@ -188,7 +197,7 @@ export default function ThemeSettingsScreen() {
 
         <ScrollView
           style={styles.scrollView}
-          contentContainerStyle={{ paddingBottom: 40 }}
+          contentContainerStyle={{ paddingBottom: insets.bottom + 60 }}
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.contentHeader}>
@@ -312,7 +321,7 @@ export default function ThemeSettingsScreen() {
                 { id: 'flow', name: t("themeSettings.effectFlow"), icon: Activity },
                 { id: 'blackhole', name: t("themeSettings.effectBlackhole"), icon: Circle },
                 { id: 'stardust', name: t("themeSettings.effectStardust"), icon: Sparkles },
-                { id: 'neural', name: t("themeSettings.effectNeural"), icon: Zap },
+                { id: 'neon', name: t("themeSettings.effectNeon"), icon: Activity },
                 { id: 'dna', name: t("themeSettings.effectDna"), icon: Atom },
                 { id: 'winamp', name: t("themeSettings.effectWinamp"), icon: Music },
                 { id: 'none', name: t("themeSettings.effectNone"), icon: CircleOff },

@@ -20,6 +20,8 @@ import { useRouter } from "expo-router";
 import { useTheme } from "../components/ThemeProvider";
 import { useTranslation } from "react-i18next";
 import { LinearGradient } from "expo-linear-gradient";
+import { GlassCard } from "../components/GlassCard";
+import { BackgroundEffects } from "../components/BackgroundEffects/";
 
 export const PrivacyPolicyScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
@@ -35,6 +37,8 @@ export const PrivacyPolicyScreen: React.FC = () => {
     <SafeAreaView
       style={[styles.container, { backgroundColor: colors.background }]}
     >
+      <BackgroundEffects />
+      
       <LinearGradient
         colors={[colors.primary, colors.secondary || colors.primary]}
         start={{ x: 0, y: 0 }}
@@ -77,132 +81,103 @@ export const PrivacyPolicyScreen: React.FC = () => {
 
       <ScrollView
         style={styles.scrollView}
-        contentContainerStyle={[styles.scrollContent, { paddingBottom: 20 }]}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: 40 }]}
       >
         <View style={styles.iconContainer}>
           <View
-            style={[styles.iconBackground, { backgroundColor: isDarkMode ? 'rgba(255, 255, 255, 0.05)' : colors.card, borderColor: isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'transparent', borderWidth: 1 }]}
+            style={[styles.iconBackground, { backgroundColor: isDarkMode ? 'rgba(255, 255, 255, 0.05)' : colors.card, borderColor: colors.primary + '40', borderWidth: 1.5 }]}
           >
             <Shield size={40} color={colors.primary} />
           </View>
         </View>
 
-        <LinearGradient
-          colors={[
-            colors.primary + '15',
-            colors.secondary + '15',
-          ]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.section, { borderWidth: 1, borderColor: isDarkMode ? 'rgba(255, 255, 255, 0.1)' : colors.primary + '30', backgroundColor: isDarkMode ? 'rgba(255, 255, 255, 0.02)' : 'transparent' }]}
-        >
-          <Text style={[styles.sectionTitle, { color: colors.text }]} accessibilityRole="header">
-            {t("privacy.ourPrivacyCommitmentTitle")}
-          </Text>
-          <Text style={[styles.paragraph, { color: colors.text }]}>
-            {t("privacy.ourPrivacyCommitment")}
-          </Text>
-        </LinearGradient>
-
-        <LinearGradient
-          colors={[
-            colors.primary + '15',
-            colors.secondary + '15',
-          ]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.section, { borderWidth: 1, borderColor: isDarkMode ? 'rgba(255, 255, 255, 0.1)' : colors.primary + '30', backgroundColor: isDarkMode ? 'rgba(255, 255, 255, 0.02)' : 'transparent' }]}
-        >
-          <Text style={[styles.sectionTitle, { color: colors.text }]} accessibilityRole="header">
-            {t("privacy.dataCollectionTitle")}
-          </Text>
-          <View style={styles.policyItem}>
-            <Eye size={20} color={colors.primary} style={styles.policyIcon} />
-            <Text style={[styles.policyText, { color: colors.text }]}>
-              <Text style={styles.bold}>
-                {t("privacy.zeroDataCollectionTitle")}:{" "}
-              </Text>
-              {t("privacy.zeroDataCollectionDesc")}
+        <View style={{ marginHorizontal: 16, marginBottom: 16 }}>
+          <GlassCard>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              {t("privacy.ourPrivacyCommitmentTitle")}
             </Text>
-          </View>
-          <View style={styles.policyItem}>
-            <Lock
-              size={20}
-              color={colors.secondary}
-              style={styles.policyIcon}
-            />
-            <Text style={[styles.policyText, { color: colors.text }]}>
-              <Text style={styles.bold}>
-                {t("privacy.localStorageOnlyTitle")}:{" "}
-              </Text>
-              {t("privacy.localStorageOnlyDesc")}
+            <Text style={[styles.paragraph, { color: colors.text }]}>
+              {t("privacy.ourPrivacyCommitment")}
             </Text>
-          </View>
-          <View style={styles.policyItem}>
-            <CheckCircle
-              size={20}
-              color={isDarkMode ? '#32D74B' : colors.success}
-              style={styles.policyIcon}
-            />
-            <Text style={[styles.policyText, { color: colors.text }]}>
-              <Text style={styles.bold}>
-                {t("privacy.noThirdPartyAnalyticsTitle")}:{" "}
-              </Text>
-              {t("privacy.noThirdPartyAnalyticsDesc")}
+          </GlassCard>
+        </View>
+
+        <View style={{ marginHorizontal: 16, marginBottom: 16 }}>
+          <GlassCard>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              {t("privacy.dataCollectionTitle")}
             </Text>
-          </View>
-        </LinearGradient>
+            <View style={styles.policyItem}>
+              <Eye size={20} color={colors.primary} style={styles.policyIcon} />
+              <Text style={[styles.policyText, { color: colors.text }]}>
+                <Text style={styles.bold}>
+                  {t("privacy.zeroDataCollectionTitle")}:{" "}
+                </Text>
+                {t("privacy.zeroDataCollectionDesc")}
+              </Text>
+            </View>
+            <View style={styles.policyItem}>
+              <Lock
+                size={20}
+                color={colors.secondary}
+                style={styles.policyIcon}
+              />
+              <Text style={[styles.policyText, { color: colors.text }]}>
+                <Text style={styles.bold}>
+                  {t("privacy.localStorageOnlyTitle")}:{" "}
+                </Text>
+                {t("privacy.localStorageOnlyDesc")}
+              </Text>
+            </View>
+            <View style={styles.policyItem}>
+              <CheckCircle
+                size={20}
+                color={isDarkMode ? '#32D74B' : colors.success}
+                style={styles.policyIcon}
+              />
+              <Text style={[styles.policyText, { color: colors.text }]}>
+                <Text style={styles.bold}>
+                  {t("privacy.noThirdPartyAnalyticsTitle")}:{" "}
+                </Text>
+                {t("privacy.noThirdPartyAnalyticsDesc")}
+              </Text>
+            </View>
+          </GlassCard>
+        </View>
 
-        <LinearGradient
-          colors={[
-            colors.primary + '15',
-            colors.secondary + '15',
-          ]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.section, { borderWidth: 1, borderColor: isDarkMode ? 'rgba(255, 255, 255, 0.1)' : colors.primary + '30', backgroundColor: isDarkMode ? 'rgba(255, 255, 255, 0.02)' : 'transparent' }]}
-        >
-          <Text style={[styles.sectionTitle, { color: colors.text }]} accessibilityRole="header">
-            {t("privacy.dataSecurityTitle")}
-          </Text>
-          <Text style={[styles.paragraph, { color: colors.text }]}>
-            {t("privacy.dataSecurity")}
-          </Text>
-        </LinearGradient>
+        <View style={{ marginHorizontal: 16, marginBottom: 16 }}>
+          <GlassCard>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              {t("privacy.dataSecurityTitle")}
+            </Text>
+            <Text style={[styles.paragraph, { color: colors.text }]}>
+              {t("privacy.dataSecurity")}
+            </Text>
+          </GlassCard>
+        </View>
 
-        <LinearGradient
-          colors={[
-            colors.primary + '15',
-            colors.secondary + '15',
-          ]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.section, { borderWidth: 1, borderColor: isDarkMode ? 'rgba(255, 255, 255, 0.1)' : colors.primary + '30', backgroundColor: isDarkMode ? 'rgba(255, 255, 255, 0.02)' : 'transparent' }]}
-        >
-          <Text style={[styles.sectionTitle, { color: colors.text }]} accessibilityRole="header">
-            {t("privacy.yourRightsTitle")}
-          </Text>
-          <Text style={[styles.paragraph, { color: colors.text }]}>
-            {t("privacy.yourRights")}
-          </Text>
-        </LinearGradient>
+        <View style={{ marginHorizontal: 16, marginBottom: 16 }}>
+          <GlassCard>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              {t("privacy.yourRightsTitle")}
+            </Text>
+            <Text style={[styles.paragraph, { color: colors.text }]}>
+              {t("privacy.yourRights")}
+            </Text>
+          </GlassCard>
+        </View>
 
-        <LinearGradient
-          colors={[
-            colors.primary + '15',
-            colors.secondary + '15',
-          ]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.section, { borderWidth: 1, borderColor: isDarkMode ? 'rgba(255, 255, 255, 0.1)' : colors.primary + '30', backgroundColor: isDarkMode ? 'rgba(255, 255, 255, 0.02)' : 'transparent' }]}
-        >
-          <Text style={[styles.sectionTitle, { color: colors.text }]} accessibilityRole="header">
-            {t("privacy.policyUpdatesTitle")}
-          </Text>
-          <Text style={[styles.paragraph, { color: colors.text }]}>
-            {t("privacy.policyUpdates")}
-          </Text>
-        </LinearGradient>
+        <View style={{ marginHorizontal: 16, marginBottom: 16 }}>
+          <GlassCard>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              {t("privacy.policyUpdatesTitle")}
+            </Text>
+            <Text style={[styles.paragraph, { color: colors.text }]}>
+              {t("privacy.policyUpdates")}
+            </Text>
+          </GlassCard>
+        </View>
 
         <View style={styles.footer}>
           <View style={[styles.footerDivider, { backgroundColor: colors.border, opacity: 0.3 }]} />
@@ -214,32 +189,16 @@ export const PrivacyPolicyScreen: React.FC = () => {
             {t("privacy.copyright")}
           </Text>
 
-          <View style={styles.madeWithContainer} accessible={true} accessibilityRole="text" accessibilityLabel={`${t("about.madeWith")} love ${t("about.inTurkey")}`}>
-            {t("common.language") === "tr" ? (
-              <>
-                <Text style={[styles.madeLoveText, { color: colors.subText }]}>
-                  {t("about.madeWith")}
-                </Text>
-                <View style={styles.heartPulse}>
-                  <Heart size={14} color="#EF4444" fill="#EF4444" />
-                </View>
-                <Text style={[styles.madeLoveText, { color: colors.subText }]}>
-                  {t("about.inTurkey")}
-                </Text>
-              </>
-            ) : (
-              <>
-                <Text style={[styles.madeLoveText, { color: colors.subText }]}>
-                  {t("about.madeWith")}
-                </Text>
-                <View style={styles.heartPulse}>
-                  <Heart size={14} color="#EF4444" fill="#EF4444" />
-                </View>
-                <Text style={[styles.madeLoveText, { color: colors.subText }]}>
-                  {t("about.inTurkey")}
-                </Text>
-              </>
-            )}
+          <View style={styles.madeWithContainer}>
+            <Text style={[styles.madeLoveText, { color: colors.subText }]}>
+              {t("about.madeWith")}
+            </Text>
+            <View style={styles.heartPulse}>
+              <Heart size={14} color="#EF4444" fill="#EF4444" />
+            </View>
+            <Text style={[styles.madeLoveText, { color: colors.subText }]}>
+              {t("about.inTurkey")}
+            </Text>
           </View>
         </View>
       </ScrollView>

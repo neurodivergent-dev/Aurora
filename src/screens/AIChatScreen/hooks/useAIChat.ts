@@ -10,7 +10,6 @@ import { useMusicStore } from '../../../store/musicStore';
 import { useLanguageStore } from '../../../store/languageStore';
 import { useThemeStore } from '../../../store/themeStore';
 import { aiService } from '../../../services/aiService';
-import { soundService } from '../../../services/SoundService';
 import { exportData, dataToJSON } from '../../../utils/backup';
 import { findAction, parseActionData } from '../handlers/actionParser';
 import { handleThemeActions } from '../handlers/themeHandler';
@@ -46,11 +45,8 @@ export const useAIChat = () => {
   const playChatSound = (type: 'send' | 'receive', chatSoundsEnabled: boolean, chatSoundType: string) => {
     if (!chatSoundsEnabled) return;
     if (chatSoundType === 'pop') {
-      soundService.playClick();
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } else if (chatSoundType === 'digital') {
-      if (type === 'receive') soundService.playComplete();
-      else soundService.playClick();
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } else {
       Haptics.selectionAsync();
@@ -85,7 +81,7 @@ export const useAIChat = () => {
 
     const appThemes = require('../../../constants/themes').THEMES;
     const themeContext = `AVAILABLE THEMES: ${appThemes.map((t: any) => `${t.name} (ID: ${t.id})`).join(", ")}
-    AVAILABLE EFFECTS: bokeh, quantum, crystals, tesseract, aurora, matrix, vortex, grid, silk, prism, nebula, flow, blackhole, stardust, neural, dna, winamp`;
+    AVAILABLE EFFECTS: bokeh, quantum, crystals, tesseract, aurora, matrix, vortex, grid, silk, prism, nebula, flow, blackhole, stardust, neon, dna, winamp`;
 
     const fullContext = `${musicContext}\n\n${themeContext}`;
 

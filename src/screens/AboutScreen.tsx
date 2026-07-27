@@ -33,6 +33,8 @@ import { useTranslation } from "react-i18next";
 import { LinearGradient } from "expo-linear-gradient";
 import AuroraLogo from "../../components/LogoComponent";
 import Constants from "expo-constants";
+import { GlassCard } from "../components/GlassCard";
+import { BackgroundEffects } from "../components/BackgroundEffects/";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -77,72 +79,59 @@ export const AboutScreen: React.FC = () => {
     Linking.openURL("https://www.producthunt.com/@melihcandemir");
   };
 
-  // Advanced Feature Card component with Reanimated
+  // Advanced Feature Card component with GlassCard
   const FeatureCard = ({ icon: Icon, label, color }: { icon: React.ElementType, label: string, color: string }) => {
     const scale = useSharedValue(1);
-    const opacity = useSharedValue(1);
 
     const animatedStyle = useAnimatedStyle(() => {
       return {
         transform: [{ scale: scale.value }],
-        opacity: opacity.value,
       };
     });
 
     const handlePressIn = () => {
-      scale.value = withSpring(0.92, { damping: 10, stiffness: 200 });
-      opacity.value = withTiming(0.85, { duration: 100 });
+      scale.value = withSpring(0.95, { damping: 10, stiffness: 200 });
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     };
 
     const handlePressOut = () => {
       scale.value = withSpring(1, { damping: 12, stiffness: 200 });
-      opacity.value = withTiming(1, { duration: 150 });
     };
 
     return (
-      <TouchableWithoutFeedback
-        onPressIn={handlePressIn}
-        onPressOut={handlePressOut}
-        onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)}
-        accessible={true}
-        accessibilityRole="button"
-        accessibilityLabel={label}
-      >
-        <Animated.View style={[
-          styles.featureCard,
-          {
-            backgroundColor: isDarkMode ? 'rgba(255, 255, 255, 0.03)' : colors.card,
-            borderColor: isDarkMode ? 'rgba(255, 255, 255, 0.12)' : colors.border,
-          },
-          animatedStyle
-        ]}>
-          <LinearGradient
-            colors={[
-              'transparent',
-              isDarkMode ? 'rgba(255,255,255,0.03)' : (color || colors.primary) + "08"
-            ]}
-            style={StyleSheet.absoluteFill}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-          />
-          <View style={[
-            styles.iconContainer,
-            {
-              backgroundColor: isDarkMode ? 'rgba(255,255,255,0.05)' : (color || colors.primary) + '12',
-              borderColor: isDarkMode ? 'rgba(255,255,255,0.1)' : (color || colors.primary) + '20'
-            }
-          ]}>
-            <Icon size={22} color={color || colors.primary} strokeWidth={2.2} />
-          </View>
-          <Text
-            style={[styles.featureLabel, { color: colors.text }]}
-            numberOfLines={2}
-          >
-            {label}
-          </Text>
-        </Animated.View>
-      </TouchableWithoutFeedback>
+      <View style={styles.featureCardWrapper}>
+        <TouchableWithoutFeedback
+          onPressIn={handlePressIn}
+          onPressOut={handlePressOut}
+          onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)}
+          accessible={true}
+          accessibilityRole="button"
+          accessibilityLabel={label}
+        >
+          <Animated.View style={[animatedStyle, { flex: 1 }]}>
+            <GlassCard 
+              style={styles.featureCard}
+              contentStyle={styles.featureCardContent}
+            >
+              <View style={[
+                styles.iconContainer,
+                {
+                  backgroundColor: isDarkMode ? 'rgba(255,255,255,0.05)' : (color || colors.primary) + '12',
+                  borderColor: isDarkMode ? 'rgba(255,255,255,0.1)' : (color || colors.primary) + '20'
+                }
+              ]}>
+                <Icon size={22} color={color || colors.primary} strokeWidth={2.2} />
+              </View>
+              <Text
+                style={[styles.featureLabel, { color: colors.text }]}
+                numberOfLines={2}
+              >
+                {label}
+              </Text>
+            </GlassCard>
+          </Animated.View>
+        </TouchableWithoutFeedback>
+      </View>
     );
   };
 
@@ -150,6 +139,8 @@ export const AboutScreen: React.FC = () => {
     <SafeAreaView
       style={[styles.container, { backgroundColor: colors.background }]}
     >
+      <BackgroundEffects />
+      
       <LinearGradient
         colors={[colors.primary, colors.secondary || colors.primary]}
         start={{ x: 0, y: 0 }}
@@ -191,7 +182,8 @@ export const AboutScreen: React.FC = () => {
 
       <ScrollView
         style={styles.scrollView}
-        contentContainerStyle={[styles.scrollContent, { paddingBottom: 40 }]}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 60 }]}
       >
         <View style={styles.logoContainer}>
           {/* App SVG Logo */}
@@ -208,34 +200,28 @@ export const AboutScreen: React.FC = () => {
           </View>
         </View>
 
-        <LinearGradient
-          colors={[
-            colors.primary + '15',
-            (colors.secondary || colors.primary) + '15',
-          ]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.section, { borderWidth: 1, borderColor: isDarkMode ? 'rgba(255, 255, 255, 0.15)' : colors.primary + '30', backgroundColor: colors.card }]}
-        >
-          <Text style={[styles.sectionTitle, { color: colors.text }]} accessibilityRole="header">
-            {t("about.title")}
-          </Text>
-          <Text style={[styles.description, { color: colors.text }]}>
-            {t("about.description")}
-          </Text>
+        <View style={{ marginHorizontal: 16, marginBottom: 24 }}>
+          <GlassCard contentStyle={styles.aboutCardContent}>
+            <Text style={[styles.sectionTitle, { color: colors.text }]} accessibilityRole="header">
+              {t("about.title")}
+            </Text>
+            <Text style={[styles.description, { color: colors.text }]}>
+              {t("about.description")}
+            </Text>
 
-          <View style={{ height: 32 }} />
+            <View style={{ height: 32 }} />
 
-          <Text style={[styles.sectionSubtitle, { color: colors.text }]}>
-            {t("about.featuresTitle")}
-          </Text>
-          <View style={styles.featuresGrid}>
-            <FeatureCard icon={Music2} label={t("about.features.musicExperience")} color={colors.primary} />
-            <FeatureCard icon={Brain} label={t("about.features.agenticAI")} color={colors.success} />
-            <FeatureCard icon={Palette} label={t("about.features.dynamicThemes")} color={colors.warning} />
-            <FeatureCard icon={Layers} label={t("about.features.backgroundEffects")} color={colors.info} />
-          </View>
-        </LinearGradient>
+            <Text style={[styles.sectionSubtitle, { color: colors.text }]}>
+              {t("about.featuresTitle")}
+            </Text>
+            <View style={styles.featuresGrid}>
+              <FeatureCard icon={Music2} label={t("about.features.musicExperience")} color={colors.primary} />
+              <FeatureCard icon={Brain} label={t("about.features.agenticAI")} color={colors.success} />
+              <FeatureCard icon={Palette} label={t("about.features.dynamicThemes")} color={colors.warning} />
+              <FeatureCard icon={Layers} label={t("about.features.backgroundEffects")} color={colors.info} />
+            </View>
+          </GlassCard>
+        </View>
 
         <View style={styles.connectContainer}>
           <Text style={[styles.sectionSubtitle, { color: colors.text, marginHorizontal: 20, marginBottom: 16 }]}>
@@ -243,7 +229,7 @@ export const AboutScreen: React.FC = () => {
           </Text>
           <View style={styles.actionChips}>
             <TouchableOpacity
-              style={[styles.actionChip, { backgroundColor: colors.primary + '15' }]}
+              style={[styles.actionChip, { backgroundColor: colors.primary + '15', borderColor: colors.primary + '30' }]}
               onPress={handleOpenPlayStore}
               accessibilityRole="link"
               accessibilityLabel={t("a11y.playStore", { defaultValue: "Play Store" })}
@@ -252,7 +238,7 @@ export const AboutScreen: React.FC = () => {
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[styles.actionChip, { backgroundColor: isDarkMode ? 'rgba(255,255,255,0.08)' : '#f3f4f6' }]}
+              style={[styles.actionChip, { backgroundColor: isDarkMode ? 'rgba(255,255,255,0.08)' : '#f3f4f6', borderColor: colors.text + '20' }]}
               onPress={handleOpenGithub}
               accessibilityRole="link"
               accessibilityLabel={t("a11y.github", { defaultValue: "GitHub" })}
@@ -261,7 +247,7 @@ export const AboutScreen: React.FC = () => {
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[styles.actionChip, { backgroundColor: '#da552f15' }]}
+              style={[styles.actionChip, { backgroundColor: '#da552f15', borderColor: '#da552f40' }]}
               onPress={handleOpenProductHunt}
               accessibilityRole="link"
               accessibilityLabel={t("a11y.productHunt", { defaultValue: "Product Hunt" })}
@@ -270,7 +256,7 @@ export const AboutScreen: React.FC = () => {
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[styles.actionChip, { backgroundColor: colors.secondary + '15' }]}
+              style={[styles.actionChip, { backgroundColor: colors.secondary + '15', borderColor: colors.secondary + '30' }]}
               onPress={handleSendEmail}
               accessibilityRole="button"
               accessibilityLabel={t("a11y.email", { defaultValue: "Email" })}
@@ -288,31 +274,15 @@ export const AboutScreen: React.FC = () => {
           </Text>
 
           <View style={styles.madeWithContainer} accessible={true} accessibilityRole="text" accessibilityLabel={`${t("about.madeWith")} love ${t("about.inTurkey")}`}>
-            {i18n.language === 'tr' ? (
-              <>
-                <Text style={[styles.madeLoveText, { color: colors.subText }]}>
-                  {t("about.madeWith")}
-                </Text>
-                <View style={styles.heartPulse}>
-                  <Heart size={14} color="#EF4444" fill="#EF4444" />
-                </View>
-                <Text style={[styles.madeLoveText, { color: colors.subText }]}>
-                  {t("about.inTurkey")}
-                </Text>
-              </>
-            ) : (
-              <>
-                <Text style={[styles.madeLoveText, { color: colors.subText }]}>
-                  {t("about.madeWith")}
-                </Text>
-                <View style={styles.heartPulse}>
-                  <Heart size={14} color="#EF4444" fill="#EF4444" />
-                </View>
-                <Text style={[styles.madeLoveText, { color: colors.subText }]}>
-                  {t("about.inTurkey")}
-                </Text>
-              </>
-            )}
+            <Text style={[styles.madeLoveText, { color: colors.subText }]}>
+              {t("about.madeWith")}
+            </Text>
+            <View style={styles.heartPulse}>
+              <Heart size={14} color="#EF4444" fill="#EF4444" />
+            </View>
+            <Text style={[styles.madeLoveText, { color: colors.subText }]}>
+              {t("about.inTurkey")}
+            </Text>
           </View>
         </View>
       </ScrollView>
@@ -424,30 +394,32 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "600",
   },
+  aboutCardContent: {
+    padding: 24,
+  },
   section: {
     marginHorizontal: 16,
     marginBottom: 24,
-    borderRadius: 16,
-    padding: 20,
   },
   sectionTitle: {
-    fontSize: 20,
-    fontWeight: "700",
-    marginBottom: 12,
+    fontSize: 24,
+    fontWeight: "800",
+    marginBottom: 16,
     letterSpacing: -0.5,
   },
   sectionSubtitle: {
     fontSize: 14,
-    fontWeight: "700",
-    marginBottom: 16,
+    fontWeight: "800",
+    marginBottom: 20,
     opacity: 0.6,
     textTransform: 'uppercase',
-    letterSpacing: 1.2,
+    letterSpacing: 2,
   },
   description: {
     fontSize: 16,
-    lineHeight: 24,
-    opacity: 0.8,
+    lineHeight: 26,
+    opacity: 0.85,
+    fontWeight: '500',
   },
   featuresGrid: {
     flexDirection: 'row',
@@ -455,28 +427,26 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: 8,
   },
-  featureCard: {
+  featureCardWrapper: {
     width: '48%',
-    borderRadius: 28,
-    padding: 20,
     marginBottom: 16,
+  },
+  featureCard: {
+    flex: 1,
+  },
+  featureCardContent: {
+    padding: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    overflow: 'hidden',
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
   },
   iconContainer: {
-    width: 52,
-    height: 52,
-    borderRadius: 18,
+    width: 60,
+    height: 60,
+    borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 12,
-    borderWidth: 1,
+    marginBottom: 16,
+    borderWidth: 1.5,
   },
   featureLabel: {
     fontSize: 13,

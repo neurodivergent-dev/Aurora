@@ -37,8 +37,10 @@ import { useTranslation } from "react-i18next";
 import { useAIStore } from "../src/store/aiStore";
 import { useOllamaStore } from "../src/store/ollamaStore";
 import { useRouter } from "expo-router";
+import { GlassCard } from "../src/components/GlassCard";
+import { BackgroundEffects } from "../src/components/BackgroundEffects/";
 import * as Haptics from "expo-haptics";
-import { soundService } from "../src/services/SoundService";
+// soundService import removed
 import { CustomAlert } from "../src/components/CustomAlert";
 
 export default function AISettingsScreen() {
@@ -61,10 +63,6 @@ export default function AISettingsScreen() {
     setCustomSystemPrompt,
     pollinationsApiKey,
     setPollinationsApiKey,
-    chatSoundsEnabled,
-    setChatSoundsEnabled,
-    chatSoundType,
-    setChatSoundType,
     imageProvider,
     setImageProvider,
     localSdModel,
@@ -121,7 +119,6 @@ export default function AISettingsScreen() {
   }, [apiKey, groqApiKey, groqModel, pollinationsApiKey, ollamaModel, ollamaPort, ollamaLocalIp, ollamaApiKey, localSdModel, localSdIp, localSdPort]);
 
   const handleBack = () => {
-    soundService.playClick();
     router.back();
   };
 
@@ -129,7 +126,6 @@ export default function AISettingsScreen() {
     try {
       await setApiKey(inputKey.trim() || null);
       setIsSaved(true);
-      soundService.playComplete();
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setTimeout(() => setIsSaved(false), 3000);
     } catch (error) {
@@ -142,7 +138,6 @@ export default function AISettingsScreen() {
       await setGroqKey(inputGroqKey.trim() || null);
       setGroqModel(inputGroqModel.trim() || "llama-3.1-8b-instant");
       setIsGroqSaved(true);
-      soundService.playComplete();
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setTimeout(() => setIsGroqSaved(false), 3000);
     } catch (error) {
@@ -161,7 +156,6 @@ export default function AISettingsScreen() {
         await setOllamaApiKey(null);
       }
       setIsOllamaSaved(true);
-      soundService.playComplete();
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setTimeout(() => setIsOllamaSaved(false), 3000);
     } catch (error) {
@@ -173,7 +167,6 @@ export default function AISettingsScreen() {
     try {
       await setPollinationsApiKey(inputPollinationsKey.trim() || null);
       setIsPollinationsSaved(true);
-      soundService.playComplete();
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setTimeout(() => setIsPollinationsSaved(false), 3000);
     } catch (error) {
@@ -193,7 +186,6 @@ export default function AISettingsScreen() {
       setInputLocalSdIp(trimmedIp);
       setInputLocalSdPort(trimmedPort);
       setIsLocalSdSaved(true);
-      soundService.playComplete();
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setTimeout(() => setIsLocalSdSaved(false), 3000);
     } catch (error) {
@@ -204,13 +196,11 @@ export default function AISettingsScreen() {
   const handleSavePrompt = () => {
     setCustomSystemPrompt(inputPrompt.trim() || null);
     setIsPromptSaved(true);
-    soundService.playComplete();
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setTimeout(() => setIsPromptSaved(false), 3000);
   };
 
   const resetPrompt = () => {
-    soundService.playClick();
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
     setResetAlertVisible(true);
   };
@@ -220,878 +210,490 @@ export default function AISettingsScreen() {
     setInputPrompt("");
     setCustomSystemPrompt(null);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    soundService.playComplete();
   };
 
   const openGeminiDashboard = () => {
-    soundService.playClick();
     Linking.openURL("https://aistudio.google.com/app/apikey");
   };
 
   const openPollinationsDashboard = () => {
-    soundService.playClick();
     Linking.openURL("https://enter.pollinations.ai");
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-      <LinearGradient
-        colors={[colors.primary, colors.secondary || colors.primary]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.header, { paddingTop: insets.top + 12 }]}
-      >
-        <View style={styles.headerDecorationCircle1} />
-        <View style={styles.headerDecorationCircle2} />
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+        <BackgroundEffects />
+        
+        <LinearGradient
+          colors={[colors.primary, colors.secondary || colors.primary]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[styles.header, { paddingTop: insets.top + 12 }]}
+        >
+          <View style={styles.headerDecorationCircle1} />
+          <View style={styles.headerDecorationCircle2} />
 
-        <TouchableOpacity style={styles.backButton} onPress={handleBack}>
-          <ChevronLeft size={24} color="#FFFFFF" />
-          <Text style={[styles.backText, { color: "#FFFFFF" }]}>
-            {t("settings.title")}
-          </Text>
-        </TouchableOpacity>
+          <TouchableOpacity style={styles.backButton} onPress={handleBack}>
+            <ChevronLeft size={24} color="#FFFFFF" />
+            <Text style={[styles.backText, { color: "#FFFFFF" }]}>
+              {t("settings.title")}
+            </Text>
+          </TouchableOpacity>
 
-        <View style={styles.headerTitleContainer}>
-          <BrainCircuit size={32} color="#FFFFFF" style={styles.headerIcon} />
-          <Text style={[styles.title, { color: "#FFFFFF" }]}>
-            {t("settings.ai.title")}
-          </Text>
-          <Text style={[styles.subtitle, { color: "rgba(255, 255, 255, 0.85)" }]}>
-            {t("settings.ai.description")}
-          </Text>
-        </View>
-      </LinearGradient>
-
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        style={{ flex: 1 }}
-      >
-        <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
-          {/* AI Status Toggle */}
-          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <View style={styles.settingRow}>
-              <View style={styles.settingText}>
-                <Text style={[styles.cardTitle, { color: colors.text }]}>
-                  {t("settings.ai.enableAI")}
-                </Text>
-                <Text style={[styles.cardDesc, { color: colors.subText }]}>
-                  {t("settings.ai.enableAIDesc")}
-                </Text>
-              </View>
-              <Switch
-                value={isAIEnabled && (activeProvider === 'gemini' ? !!apiKey : activeProvider === 'groq' ? !!groqApiKey : true)}
-                disabled={!(activeProvider === 'gemini' ? !!apiKey : activeProvider === 'groq' ? !!groqApiKey : true)}
-                onValueChange={toggleAI}
-                trackColor={{ false: "#767577", true: colors.primary + '80' }}
-                thumbColor={(isAIEnabled && (activeProvider === 'gemini' ? !!apiKey : activeProvider === 'groq' ? !!groqApiKey : true)) ? colors.primary : "#f4f3f4"}
-              />
-            </View>
+          <View style={styles.headerTitleContainer}>
+            <BrainCircuit size={32} color="#FFFFFF" style={styles.headerIcon} />
+            <Text style={[styles.title, { color: "#FFFFFF" }]}>
+              {t("settings.ai.title")}
+            </Text>
+            <Text style={[styles.subtitle, { color: "rgba(255, 255, 255, 0.85)" }]}>
+              {t("settings.ai.description")}
+            </Text>
           </View>
+        </LinearGradient>
 
-          {/* Active Model Badge - Hangi model kullanılıyor? */}
-          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border, marginBottom: 16 }]}>
-            <View style={styles.cardHeader}>
-              <Sparkles size={20} color={colors.primary} />
-              <Text style={[styles.cardTitle, { color: colors.text }]}>
-                {t("settings.ai.activeModel")}
-              </Text>
-            </View>
-
-            <View style={styles.activeModelContainer}>
-              <View style={[
-                styles.activeModelBadge,
-                {
-                  backgroundColor: activeProvider === 'gemini' ? colors.primary + '15' : activeProvider === 'groq' ? colors.success + '15' : colors.info + '15',
-                  borderColor: activeProvider === 'gemini' ? colors.primary : activeProvider === 'groq' ? colors.success : colors.info,
-                }
-              ]}>
-                {activeProvider === 'gemini' ? (
-                  <Sparkles size={18} color={colors.primary} />
-                ) : activeProvider === 'groq' ? (
-                  <Zap size={18} color={colors.success} />
-                ) : (
-                  <BrainCircuit size={18} color={colors.info} />
-                )}
-                <View style={styles.activeModelTextContainer}>
-                  <Text style={[styles.activeModelProvider, { color: colors.text }]}>
-                    {activeProvider === 'gemini' ? 'Gemini' : activeProvider === 'groq' ? 'Groq' : ollamaCloudMode ? 'Ollama Cloud' : 'Ollama'}
-                  </Text>
-                  <Text style={[styles.activeModelName, { color: colors.subText }]}>
-                    {activeProvider === 'gemini' ? 'gemini-2.5-flash' : activeProvider === 'groq' ? groqModel : ollamaModel}
-                  </Text>
-                </View>
-              </View>
-
-              <Text style={[styles.activeModelHint, { color: colors.subText }]}>
-                {t("settings.ai.modelInUse")}
-              </Text>
-            </View>
-          </View>
-
-          {/* Provider Selection */}
-          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <View style={styles.cardHeader}>
-              <Zap size={20} color={colors.primary} />
-              <Text style={[styles.cardTitle, { color: colors.text }]}>
-                AI Provider
-              </Text>
-            </View>
-            <View style={styles.providerGrid}>
-              <TouchableOpacity
-                style={[
-                  styles.providerOption,
-                  {
-                    backgroundColor: activeProvider === 'gemini' ? colors.primary + '15' : 'transparent',
-                    borderColor: activeProvider === 'gemini' ? colors.primary : colors.border,
-                  }
-                ]}
-                onPress={() => {
-                  setActiveProvider('gemini');
-                  soundService.playClick();
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                }}
-              >
-                <Sparkles size={20} color={activeProvider === 'gemini' ? colors.primary : colors.subText} />
-                <Text style={[styles.providerLabel, { color: activeProvider === 'gemini' ? colors.text : colors.subText }]}>Gemini</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[
-                  styles.providerOption,
-                  {
-                    backgroundColor: activeProvider === 'groq' ? colors.primary + '15' : 'transparent',
-                    borderColor: activeProvider === 'groq' ? colors.primary : colors.border,
-                  }
-                ]}
-                onPress={() => {
-                  setActiveProvider('groq');
-                  soundService.playClick();
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                }}
-              >
-                <Zap size={20} color={activeProvider === 'groq' ? colors.primary : colors.subText} />
-                <Text style={[styles.providerLabel, { color: activeProvider === 'groq' ? colors.text : colors.subText }]}>Groq</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[
-                  styles.providerOption,
-                  {
-                    backgroundColor: activeProvider === 'ollama' ? colors.primary + '15' : 'transparent',
-                    borderColor: activeProvider === 'ollama' ? colors.primary : colors.border,
-                  }
-                ]}
-                onPress={() => {
-                  setActiveProvider('ollama');
-                  soundService.playClick();
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                }}
-              >
-                <BrainCircuit size={20} color={activeProvider === 'ollama' ? colors.primary : colors.subText} />
-                <Text style={[styles.providerLabel, { color: activeProvider === 'ollama' ? colors.text : colors.subText }]}>Ollama</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {/* Ollama Settings */}
-          {activeProvider === 'ollama' && (
-            <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
-              <View style={styles.cardHeader}>
-                <BrainCircuit size={20} color={colors.primary} />
-                <Text style={[styles.cardTitle, { color: colors.text }]}>
-                  {t("settings.ai.ollamaSettings")}
-                </Text>
-              </View>
-
-              {/* Cloud/Local Toggle */}
-              <View style={[styles.settingRow, { marginBottom: 16 }]}>
-                <View style={styles.settingText}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                    <Cloud size={16} color={ollamaCloudMode ? colors.primary : colors.subText} />
-                    <Text style={[styles.cardTitle, { color: colors.text, fontSize: 14 }]}>
-                      {t("settings.ai.cloudMode")}
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          style={{ flex: 1 }}
+        >
+          <ScrollView 
+            style={styles.scrollView} 
+            contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 80 }]}
+            showsVerticalScrollIndicator={false}
+          >
+            {/* AI Status Toggle */}
+            <View style={{ marginBottom: 20 }}>
+              <GlassCard>
+                <View style={styles.settingRow}>
+                  <View style={styles.settingText}>
+                    <Text style={[styles.cardTitle, { color: colors.text }]}>
+                      {t("settings.ai.enableAI")}
+                    </Text>
+                    <Text style={[styles.cardDesc, { color: colors.subText }]}>
+                      {t("settings.ai.enableAIDesc")}
                     </Text>
                   </View>
-                  <Text style={[styles.cardDesc, { color: colors.subText }]}>
-                    {t("settings.ai.cloudModeDesc")}
+                  <Switch
+                    value={isAIEnabled && (activeProvider === 'gemini' ? !!apiKey : activeProvider === 'groq' ? !!groqApiKey : true)}
+                    disabled={!(activeProvider === 'gemini' ? !!apiKey : activeProvider === 'groq' ? !!groqApiKey : true)}
+                    onValueChange={toggleAI}
+                    trackColor={{ false: "#767577", true: colors.primary + '80' }}
+                    thumbColor={(isAIEnabled && (activeProvider === 'gemini' ? !!apiKey : activeProvider === 'groq' ? !!groqApiKey : true)) ? colors.primary : "#f4f3f4"}
+                  />
+                </View>
+              </GlassCard>
+            </View>
+
+            {/* Active Model Badge */}
+            <View style={{ marginBottom: 20 }}>
+              <GlassCard>
+                <View style={styles.cardHeader}>
+                  <Sparkles size={20} color={colors.primary} />
+                  <Text style={[styles.cardTitle, { color: colors.text }]}>
+                    {t("settings.ai.activeModel")}
                   </Text>
                 </View>
-                <Switch
-                  value={ollamaCloudMode}
-                  onValueChange={(val) => {
-                    setOllamaCloudMode(val);
-                    soundService.playClick();
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  }}
-                  trackColor={{ false: "#767577", true: colors.primary + '80' }}
-                  thumbColor={ollamaCloudMode ? colors.primary : "#f4f3f4"}
-                />
-              </View>
 
-              {/* Cloud Mode: API Key */}
-              {ollamaCloudMode && (
-                <View style={{ marginBottom: 16 }}>
-                  <Text style={[styles.cardDesc, { color: colors.subText, marginBottom: 12 }]}>
-                    {t("settings.ai.cloudKeyDesc")}
-                  </Text>
+                <View style={styles.activeModelContainer}>
+                  <View style={[
+                    styles.activeModelBadge,
+                    {
+                      backgroundColor: activeProvider === 'gemini' ? colors.primary + '15' : activeProvider === 'groq' ? colors.success + '15' : colors.info + '15',
+                      borderColor: activeProvider === 'gemini' ? colors.primary : activeProvider === 'groq' ? colors.success : colors.info,
+                    }
+                  ]}>
+                    {activeProvider === 'gemini' ? (
+                      <Sparkles size={18} color={colors.primary} />
+                    ) : activeProvider === 'groq' ? (
+                      <Zap size={18} color={colors.success} />
+                    ) : (
+                      <BrainCircuit size={18} color={colors.info} />
+                    )}
+                    <View style={styles.activeModelTextContainer}>
+                      <Text style={[styles.activeModelProvider, { color: colors.text }]}>
+                        {activeProvider === 'gemini' ? 'Gemini' : activeProvider === 'groq' ? 'Groq' : ollamaCloudMode ? 'Ollama Cloud' : 'Ollama'}
+                      </Text>
+                      <Text style={[styles.activeModelName, { color: colors.subText }]}>
+                        {activeProvider === 'gemini' ? 'gemini-2.5-flash' : activeProvider === 'groq' ? groqModel : ollamaModel}
+                      </Text>
+                    </View>
+                  </View>
 
-                  <Text style={[styles.cardDesc, { color: colors.text, fontWeight: '600', marginBottom: 8 }]}>
-                    API Key
+                  <Text style={[styles.activeModelHint, { color: colors.subText }]}>
+                    {t("settings.ai.modelInUse")}
                   </Text>
-                  <TextInput
+                </View>
+              </GlassCard>
+            </View>
+
+            {/* Provider Selection */}
+            <View style={{ marginBottom: 20 }}>
+              <GlassCard>
+                <View style={styles.cardHeader}>
+                  <Zap size={20} color={colors.primary} />
+                  <Text style={[styles.cardTitle, { color: colors.text }]}>
+                    AI Provider
+                  </Text>
+                </View>
+                <View style={styles.providerGrid}>
+                  <TouchableOpacity
                     style={[
-                      styles.input,
+                      styles.providerOption,
                       {
-                        color: colors.text,
-                        backgroundColor: isDarkMode ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.02)",
-                        borderColor: colors.border,
-                        marginBottom: 12
-                      },
+                        backgroundColor: activeProvider === 'gemini' ? colors.primary + '15' : 'rgba(255,255,255,0.05)',
+                        borderColor: activeProvider === 'gemini' ? colors.primary : colors.border,
+                      }
                     ]}
-                    placeholder="sk-..."
+                    onPress={() => {
+                      setActiveProvider('gemini');
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    }}
+                  >
+                    <Sparkles size={20} color={activeProvider === 'gemini' ? colors.primary : colors.subText} />
+                    <Text style={[styles.providerLabel, { color: activeProvider === 'gemini' ? colors.text : colors.subText }]}>Gemini</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[
+                      styles.providerOption,
+                      {
+                        backgroundColor: activeProvider === 'groq' ? colors.primary + '15' : 'rgba(255,255,255,0.05)',
+                        borderColor: activeProvider === 'groq' ? colors.primary : colors.border,
+                      }
+                    ]}
+                    onPress={() => {
+                      setActiveProvider('groq');
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    }}
+                  >
+                    <Zap size={20} color={activeProvider === 'groq' ? colors.primary : colors.subText} />
+                    <Text style={[styles.providerLabel, { color: activeProvider === 'groq' ? colors.text : colors.subText }]}>Groq</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[
+                      styles.providerOption,
+                      {
+                        backgroundColor: activeProvider === 'ollama' ? colors.primary + '15' : 'rgba(255,255,255,0.05)',
+                        borderColor: activeProvider === 'ollama' ? colors.primary : colors.border,
+                      }
+                    ]}
+                    onPress={() => {
+                      setActiveProvider('ollama');
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    }}
+                  >
+                    <BrainCircuit size={20} color={activeProvider === 'ollama' ? colors.primary : colors.subText} />
+                    <Text style={[styles.providerLabel, { color: activeProvider === 'ollama' ? colors.text : colors.subText }]}>Ollama</Text>
+                  </TouchableOpacity>
+                </View>
+              </GlassCard>
+            </View>
+
+            {/* Ollama Settings */}
+            {activeProvider === 'ollama' && (
+              <View style={{ marginBottom: 20 }}>
+                <GlassCard>
+                  <View style={styles.cardHeader}>
+                    <BrainCircuit size={20} color={colors.primary} />
+                    <Text style={[styles.cardTitle, { color: colors.text }]}>
+                      {t("settings.ai.ollamaSettings")}
+                    </Text>
+                  </View>
+
+                  <View style={[styles.settingRow, { marginBottom: 16 }]}>
+                    <View style={styles.settingText}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                        <Cloud size={16} color={ollamaCloudMode ? colors.primary : colors.subText} />
+                        <Text style={[styles.cardTitle, { color: colors.text, fontSize: 14 }]}>
+                          {t("settings.ai.cloudMode")}
+                        </Text>
+                      </View>
+                      <Text style={[styles.cardDesc, { color: colors.subText }]}>
+                        {t("settings.ai.cloudModeDesc")}
+                      </Text>
+                    </View>
+                    <Switch
+                      value={ollamaCloudMode}
+                      onValueChange={(val) => {
+                        setOllamaCloudMode(val);
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      }}
+                      trackColor={{ false: "#767577", true: colors.primary + '80' }}
+                      thumbColor={ollamaCloudMode ? colors.primary : "#f4f3f4"}
+                    />
+                  </View>
+
+                  {ollamaCloudMode && (
+                    <View style={{ marginBottom: 16 }}>
+                      <Text style={[styles.cardDesc, { color: colors.subText, marginBottom: 12 }]}>
+                        {t("settings.ai.cloudKeyDesc")}
+                      </Text>
+                      <TextInput
+                        style={[styles.input, { color: colors.text, backgroundColor: 'rgba(255,255,255,0.05)', borderColor: colors.border }]}
+                        placeholder="sk-..."
+                        placeholderTextColor={colors.subText}
+                        value={inputOllamaApiKey}
+                        onChangeText={setInputOllamaApiKey}
+                        secureTextEntry
+                        autoCapitalize="none"
+                      />
+                      <TouchableOpacity style={styles.helpLink} onPress={() => Linking.openURL("https://ollama.com/settings/keys")}>
+                        <Text style={[styles.helpLinkText, { color: colors.primary }]}>Ollama Dashboard</Text>
+                        <ExternalLink size={14} color={colors.primary} />
+                      </TouchableOpacity>
+                    </View>
+                  )}
+
+                  {!ollamaCloudMode && (
+                    <View>
+                      <TextInput
+                        style={[styles.input, { color: colors.text, backgroundColor: 'rgba(255,255,255,0.05)', borderColor: colors.border }]}
+                        placeholder={t("settings.ai.localIpPlaceholder")}
+                        placeholderTextColor={colors.subText}
+                        value={inputOllamaIp}
+                        onChangeText={setInputOllamaIp}
+                        autoCapitalize="none"
+                      />
+                      <TextInput
+                        style={[styles.input, { color: colors.text, backgroundColor: 'rgba(255,255,255,0.05)', borderColor: colors.border }]}
+                        placeholder={t("settings.ai.localPortPlaceholder")}
+                        keyboardType="numeric"
+                        placeholderTextColor={colors.subText}
+                        value={inputOllamaPort}
+                        onChangeText={setInputOllamaPort}
+                        autoCapitalize="none"
+                      />
+                    </View>
+                  )}
+
+                  <TextInput
+                    style={[styles.input, { color: colors.text, backgroundColor: 'rgba(255,255,255,0.05)', borderColor: colors.border, marginBottom: 20 }]}
+                    placeholder={ollamaCloudMode ? "gpt-oss:120b" : "gpt-oss:20b"}
                     placeholderTextColor={colors.subText}
-                    value={inputOllamaApiKey}
-                    onChangeText={setInputOllamaApiKey}
+                    value={inputOllamaModel}
+                    onChangeText={setInputOllamaModel}
+                    autoCapitalize="none"
+                  />
+
+                  <TouchableOpacity style={[styles.saveButton, { backgroundColor: colors.primary }]} onPress={handleSaveOllama}>
+                    <View style={styles.saveContent}>
+                      {isOllamaSaved ? <CheckCircle2 size={20} color="#FFFFFF" /> : <Save size={20} color="#FFFFFF" />}
+                      <Text style={styles.saveButtonText}>{isOllamaSaved ? t("common.success") : t("settings.ai.saveOllama")}</Text>
+                    </View>
+                  </TouchableOpacity>
+                </GlassCard>
+              </View>
+            )}
+
+            {/* Groq Settings */}
+            {activeProvider === 'groq' && (
+              <View style={{ marginBottom: 20 }}>
+                <GlassCard>
+                  <View style={styles.cardHeader}>
+                    <Server size={20} color={colors.primary} />
+                    <Text style={[styles.cardTitle, { color: colors.text }]}>Groq / OpenAI Settings</Text>
+                  </View>
+                  <Text style={[styles.cardDesc, { color: colors.subText, marginBottom: 12 }]}>{t("settings.ai.groqDesc")}</Text>
+                  <TextInput
+                    style={[styles.input, { color: colors.text, backgroundColor: 'rgba(255,255,255,0.05)', borderColor: colors.border }]}
+                    placeholder="gsk_..."
+                    placeholderTextColor={colors.subText}
+                    value={inputGroqKey}
+                    onChangeText={setInputGroqKey}
                     secureTextEntry
                     autoCapitalize="none"
                   />
-
-                  <TouchableOpacity
-                    style={styles.helpLink}
-                    onPress={() => {
-                      soundService.playClick();
-                      Linking.openURL("https://ollama.com/settings/keys");
-                    }}
-                  >
-                    <Text style={[styles.helpLinkText, { color: colors.primary }]}>
-                      Ollama Dashboard
-                    </Text>
+                  <TextInput
+                    style={[styles.input, { color: colors.text, backgroundColor: 'rgba(255,255,255,0.05)', borderColor: colors.border, marginBottom: 20 }]}
+                    placeholder="llama-3.1-8b-instant"
+                    placeholderTextColor={colors.subText}
+                    value={inputGroqModel}
+                    onChangeText={setInputGroqModel}
+                    autoCapitalize="none"
+                  />
+                  <TouchableOpacity style={[styles.saveButton, { backgroundColor: colors.primary }]} onPress={handleSaveGroq}>
+                    <View style={styles.saveContent}>
+                      {isGroqSaved ? <CheckCircle2 size={20} color="#FFFFFF" /> : <Save size={20} color="#FFFFFF" />}
+                      <Text style={styles.saveButtonText}>{isGroqSaved ? t("common.success") : t("settings.ai.saveKey")}</Text>
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={[styles.helpLink, { marginTop: 12 }]} onPress={() => Linking.openURL("https://console.groq.com/keys")}>
+                    <Text style={[styles.helpLinkText, { color: colors.primary }]}>Groq Dashboard</Text>
                     <ExternalLink size={14} color={colors.primary} />
                   </TouchableOpacity>
-                </View>
-              )}
-
-              {/* Local Mode: IP + Port */}
-              {!ollamaCloudMode && (
-                <View>
-                  <Text style={[styles.cardDesc, { color: colors.subText, marginBottom: 12 }]}>
-                    {t("settings.ai.localModeDesc")}
-                  </Text>
-
-                  <Text style={[styles.cardDesc, { color: colors.text, fontWeight: '600', marginBottom: 8 }]}>
-                    Ollama API IP Adresi
-                  </Text>
-                  <TextInput
-                    style={[
-                      styles.input,
-                      {
-                        color: colors.text,
-                        backgroundColor: isDarkMode ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.02)",
-                        borderColor: colors.border,
-                        marginBottom: 12
-                      },
-                    ]}
-                    placeholder={t("settings.ai.localIpPlaceholder")}
-                    placeholderTextColor={colors.subText}
-                    value={inputOllamaIp}
-                    onChangeText={setInputOllamaIp}
-                    autoCapitalize="none"
-                  />
-
-                  <Text style={[styles.cardDesc, { color: colors.text, fontWeight: '600', marginBottom: 8 }]}>
-                    Port
-                  </Text>
-                  <TextInput
-                    style={[
-                      styles.input,
-                      {
-                        color: colors.text,
-                        backgroundColor: isDarkMode ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.02)",
-                        borderColor: colors.border,
-                        marginBottom: 12
-                      },
-                    ]}
-                    placeholder={t("settings.ai.localPortPlaceholder")}
-                    keyboardType="numeric"
-                    placeholderTextColor={colors.subText}
-                    value={inputOllamaPort}
-                    onChangeText={setInputOllamaPort}
-                    autoCapitalize="none"
-                  />
-                </View>
-              )}
-
-              {/* Model Name (shared) */}
-              <Text style={[styles.cardDesc, { color: colors.text, fontWeight: '600', marginBottom: 8 }]}>
-                {t("settings.ai.modelName")}
-              </Text>
-              <TextInput
-                style={[
-                  styles.input,
-                  {
-                    color: colors.text,
-                    backgroundColor: isDarkMode ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.02)",
-                    borderColor: colors.border,
-                    marginBottom: 20
-                  },
-                ]}
-                placeholder={ollamaCloudMode ? "gpt-oss:120b" : "gpt-oss:20b"}
-                placeholderTextColor={colors.subText}
-                value={inputOllamaModel}
-                onChangeText={setInputOllamaModel}
-                autoCapitalize="none"
-              />
-
-              <TouchableOpacity
-                style={[styles.saveButton, { backgroundColor: colors.primary }]}
-                onPress={handleSaveOllama}
-              >
-                {isOllamaSaved ? (
-                  <View style={styles.saveContent}>
-                    <CheckCircle2 size={20} color="#FFFFFF" />
-                    <Text style={styles.saveButtonText}>{t("common.success")}</Text>
-                  </View>
-                ) : (
-                  <View style={styles.saveContent}>
-                    <Save size={20} color="#FFFFFF" />
-                    <Text style={styles.saveButtonText}>{t("settings.ai.saveOllama")}</Text>
-                  </View>
-                )}
-              </TouchableOpacity>
-            </View>
-          )}
-
-          {/* Groq Settings */}
-          {activeProvider === 'groq' && (
-            <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
-              <View style={styles.cardHeader}>
-                <Server size={20} color={colors.primary} />
-                <Text style={[styles.cardTitle, { color: colors.text }]}>
-                  Groq / OpenAI Settings
-                </Text>
-              </View>
-
-              <Text style={[styles.cardDesc, { color: colors.subText, marginBottom: 12 }]}>
-                {t("settings.ai.groqDesc")}
-              </Text>
-
-              <TextInput
-                style={[
-                  styles.input,
-                  {
-                    color: colors.text,
-                    backgroundColor: isDarkMode ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.02)",
-                    borderColor: colors.border,
-                  },
-                ]}
-                placeholder="gsk_..."
-                placeholderTextColor={colors.subText}
-                value={inputGroqKey}
-                onChangeText={setInputGroqKey}
-                secureTextEntry
-                autoCapitalize="none"
-              />
-
-              <Text style={[styles.cardDesc, { color: colors.text, fontWeight: '600', marginBottom: 8, marginTop: 4 }]}>
-                Model ID
-              </Text>
-              <TextInput
-                style={[
-                  styles.input,
-                  {
-                    color: colors.text,
-                    backgroundColor: isDarkMode ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.02)",
-                    borderColor: colors.border,
-                    marginBottom: 20
-                  },
-                ]}
-                placeholder="llama-3.1-8b-instant"
-                placeholderTextColor={colors.subText}
-                value={inputGroqModel}
-                onChangeText={setInputGroqModel}
-                autoCapitalize="none"
-              />
-
-              <TouchableOpacity
-                style={[styles.saveButton, { backgroundColor: colors.primary }]}
-                onPress={handleSaveGroq}
-              >
-                {isGroqSaved ? (
-                  <View style={styles.saveContent}>
-                    <CheckCircle2 size={20} color="#FFFFFF" />
-                    <Text style={styles.saveButtonText}>{t("common.success")}</Text>
-                  </View>
-                ) : (
-                  <View style={styles.saveContent}>
-                    <Save size={20} color="#FFFFFF" />
-                    <Text style={styles.saveButtonText}>{t("settings.ai.saveKey")}</Text>
-                  </View>
-                )}
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[styles.helpLink, { marginTop: 12 }]}
-                onPress={() => Linking.openURL("https://console.groq.com/keys")}
-              >
-                <Text style={[styles.helpLinkText, { color: colors.primary }]}>
-                  Groq Dashboard
-                </Text>
-                <ExternalLink size={14} color={colors.primary} />
-              </TouchableOpacity>
-            </View>
-          )}
-
-          {/* Gemini API Key */}
-          {activeProvider === 'gemini' && (
-            <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
-              <View style={styles.cardHeader}>
-                <ShieldCheck size={20} color={colors.primary} />
-                <Text style={[styles.cardTitle, { color: colors.text }]}>
-                  Gemini API Key
-                </Text>
-              </View>
-
-              <Text style={[styles.cardDesc, { color: colors.subText, marginBottom: 16 }]}>
-                {t("settings.ai.secureStorageDesc")}
-              </Text>
-
-              <TextInput
-                style={[
-                  styles.input,
-                  {
-                    color: colors.text,
-                    backgroundColor: isDarkMode ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.02)",
-                    borderColor: isSaved ? colors.success : colors.border,
-                  },
-                ]}
-                placeholder={t("settings.ai.apiKeyPlaceholder")}
-                placeholderTextColor={colors.subText}
-                value={inputKey}
-                onChangeText={setInputKey}
-                secureTextEntry
-                autoCapitalize="none"
-                autoCorrect={false}
-              />
-
-              <TouchableOpacity
-                style={styles.helpLink}
-                onPress={openGeminiDashboard}
-              >
-                <Text style={[styles.helpLinkText, { color: colors.primary }]}>
-                  {t("settings.ai.howToGet")}
-                </Text>
-                <ExternalLink size={14} color={colors.primary} />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[styles.saveButton, { backgroundColor: colors.primary }]}
-                onPress={handleSave}
-              >
-                {isSaved ? (
-                  <View style={styles.saveContent}>
-                    <CheckCircle2 size={20} color="#FFFFFF" />
-                    <Text style={styles.saveButtonText}>{t("common.success")}</Text>
-                  </View>
-                ) : (
-                  <View style={styles.saveContent}>
-                    <Save size={20} color="#FFFFFF" />
-                    <Text style={styles.saveButtonText}>{t("settings.ai.saveKey")}</Text>
-                  </View>
-                )}
-              </TouchableOpacity>
-            </View>
-          )}
-
-          {/* Görüntü Üretici / Image Provider */}
-          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <View style={styles.cardHeader}>
-              <Sparkles size={20} color={colors.info} />
-              <Text style={[styles.cardTitle, { color: colors.text }]}>
-                {t("settings.ai.imageGenModel")}
-              </Text>
-            </View>
-
-            <View style={styles.providerGrid}>
-              <TouchableOpacity
-                style={[
-                  styles.providerOption,
-                  {
-                    backgroundColor: imageProvider === 'pollinations' ? colors.info + '15' : 'transparent',
-                    borderColor: imageProvider === 'pollinations' ? colors.info : colors.border,
-                  }
-                ]}
-                onPress={() => {
-                  setImageProvider('pollinations');
-                  soundService.playClick();
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                }}
-              >
-                <Sparkles size={20} color={imageProvider === 'pollinations' ? colors.info : colors.subText} />
-                <Text style={[styles.providerLabel, { color: imageProvider === 'pollinations' ? colors.text : colors.subText }]}>Pollinations</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[
-                  styles.providerOption,
-                  {
-                    backgroundColor: imageProvider === 'local' ? colors.info + '15' : 'transparent',
-                    borderColor: imageProvider === 'local' ? colors.info : colors.border,
-                  }
-                ]}
-                onPress={() => {
-                  setImageProvider('local');
-                  soundService.playClick();
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                }}
-              >
-                <Server size={20} color={imageProvider === 'local' ? colors.info : colors.subText} />
-                <Text style={[styles.providerLabel, { color: imageProvider === 'local' ? colors.text : colors.subText }]}>Local SD</Text>
-              </TouchableOpacity>
-            </View>
-
-            {/* Pollinations Ayarları */}
-            {imageProvider === 'pollinations' && (
-              <View style={{ marginTop: 16 }}>
-                <Text style={[styles.cardDesc, { color: colors.subText, marginBottom: 16 }]}>
-                  {t("settings.ai.pollinationsDesc")}
-                </Text>
-
-                <TextInput
-                  style={[
-                    styles.input,
-                    {
-                      color: colors.text,
-                      backgroundColor: isDarkMode ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.02)",
-                      borderColor: isPollinationsSaved ? colors.success : colors.border,
-                    },
-                  ]}
-                  placeholder="pk_..."
-                  placeholderTextColor={colors.subText}
-                  value={inputPollinationsKey}
-                  onChangeText={setInputPollinationsKey}
-                  secureTextEntry
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-
-                <TouchableOpacity
-                  style={styles.helpLink}
-                  onPress={openPollinationsDashboard}
-                >
-                  <Text style={[styles.helpLinkText, { color: colors.info }]}>
-                    {t("settings.ai.howToGet")}
-                  </Text>
-                  <ExternalLink size={14} color={colors.info} />
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={[styles.saveButton, { backgroundColor: colors.info }]}
-                  onPress={handleSavePollinations}
-                >
-                  {isPollinationsSaved ? (
-                    <View style={styles.saveContent}>
-                      <CheckCircle2 size={20} color="#FFFFFF" />
-                      <Text style={styles.saveButtonText}>{t("common.success")}</Text>
-                    </View>
-                  ) : (
-                    <View style={styles.saveContent}>
-                      <Save size={20} color="#FFFFFF" />
-                      <Text style={styles.saveButtonText}>{t("settings.ai.saveKey")}</Text>
-                    </View>
-                  )}
-                </TouchableOpacity>
+                </GlassCard>
               </View>
             )}
 
-            {/* Yerel SD Ayarları */}
-            {imageProvider === 'local' && (
-              <View style={{ marginTop: 16 }}>
-                <Text style={[styles.cardDesc, { color: colors.subText, marginBottom: 16 }]}>
-                  {t("settings.ai.localSdDesc")}
-                </Text>
-
-                {/* GitHub Link & Setup Info */}
-                <TouchableOpacity
-                  style={[styles.helpLink, { marginBottom: 16 }]}
-                  onPress={() => Linking.openURL("https://github.com/AUTOMATIC1111/stable-diffusion-webui")}
-                >
-                  <Text style={[styles.helpLinkText, { color: colors.info }]}>
-                    {isDarkMode ? "Stable Diffusion WebUI GitHub" : "Stable Diffusion WebUI GitHub"}
-                  </Text>
-                  <ExternalLink size={14} color={colors.info} />
-                </TouchableOpacity>
-
-                <View style={[styles.setupInfoBox, { backgroundColor: colors.warning + '15', borderColor: colors.warning }]}>
-                  <View style={styles.setupInfoHeader}>
-                    <BrainCircuit size={18} color={colors.warning} />
-                    <Text style={[styles.setupInfoTitle, { color: colors.text }]}>
-                      {t("settings.ai.setupSteps")}
-                    </Text>
+            {/* Gemini API Key */}
+            {activeProvider === 'gemini' && (
+              <View style={{ marginBottom: 20 }}>
+                <GlassCard>
+                  <View style={styles.cardHeader}>
+                    <ShieldCheck size={20} color={colors.primary} />
+                    <Text style={[styles.cardTitle, { color: colors.text }]}>Gemini API Key</Text>
                   </View>
-                  <Text style={[styles.setupInfoText, { color: colors.subText }]}>
-                    {t("settings.ai.setupStep1")}
-                  </Text>
-                </View>
-
-                <Text style={[styles.cardDesc, { color: colors.text, fontWeight: '600', marginBottom: 8 }]}>{t("settings.ai.localSdIp")}</Text>
-                <TextInput
-                  style={[
-                    styles.input,
-                    {
-                      color: colors.text,
-                      backgroundColor: isDarkMode ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.02)",
-                      borderColor: colors.border,
-                    },
-                  ]}
-                  placeholder={t("settings.ai.localIpPlaceholder")}
-                  placeholderTextColor={colors.subText}
-                  value={inputLocalSdIp}
-                  onChangeText={setInputLocalSdIp}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-
-                <Text style={[styles.cardDesc, { color: colors.text, fontWeight: '600', marginBottom: 8, marginTop: 4 }]}>{t("settings.ai.localSdPort")}</Text>
-                <TextInput
-                  style={[
-                    styles.input,
-                    {
-                      color: colors.text,
-                      backgroundColor: isDarkMode ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.02)",
-                      borderColor: colors.border,
-                    },
-                  ]}
-                  placeholder={t("settings.ai.localSdPortPlaceholder")}
-                  keyboardType="numeric"
-                  placeholderTextColor={colors.subText}
-                  value={inputLocalSdPort}
-                  onChangeText={setInputLocalSdPort}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-
-                <Text style={[styles.cardDesc, { color: colors.text, fontWeight: '600', marginBottom: 8, marginTop: 4 }]}>{t("settings.ai.localSdGen")}</Text>
-                <TextInput
-                  style={[
-                    styles.input,
-                    {
-                      color: colors.text,
-                      backgroundColor: isDarkMode ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.02)",
-                      borderColor: colors.border,
-                      marginBottom: 20
-                    },
-                  ]}
-                  placeholder={t("settings.ai.localSdGenPlaceholder")}
-                  placeholderTextColor={colors.subText}
-                  value={inputLocalSdModel}
-                  onChangeText={setInputLocalSdModel}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-
-                <TouchableOpacity
-                  style={[styles.saveButton, { backgroundColor: colors.info }]}
-                  onPress={handleSaveLocalSd}
-                >
-                  {isLocalSdSaved ? (
+                  <TextInput
+                    style={[styles.input, { color: colors.text, backgroundColor: 'rgba(255,255,255,0.05)', borderColor: isSaved ? colors.success : colors.border }]}
+                    placeholder={t("settings.ai.apiKeyPlaceholder")}
+                    placeholderTextColor={colors.subText}
+                    value={inputKey}
+                    onChangeText={setInputKey}
+                    secureTextEntry
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                  />
+                  <TouchableOpacity style={styles.helpLink} onPress={openGeminiDashboard}>
+                    <Text style={[styles.helpLinkText, { color: colors.primary }]}>{t("settings.ai.howToGet")}</Text>
+                    <ExternalLink size={14} color={colors.primary} />
+                  </TouchableOpacity>
+                  <TouchableOpacity style={[styles.saveButton, { backgroundColor: colors.primary }]} onPress={handleSave}>
                     <View style={styles.saveContent}>
-                      <CheckCircle2 size={20} color="#FFFFFF" />
-                      <Text style={styles.saveButtonText}>{t("common.success")}</Text>
+                      {isSaved ? <CheckCircle2 size={20} color="#FFFFFF" /> : <Save size={20} color="#FFFFFF" />}
+                      <Text style={styles.saveButtonText}>{isSaved ? t("common.success") : t("settings.ai.saveKey")}</Text>
                     </View>
-                  ) : (
-                    <View style={styles.saveContent}>
-                      <Save size={20} color="#FFFFFF" />
-                      <Text style={styles.saveButtonText}>{t("settings.ai.saveImageSettings")}</Text>
-                    </View>
-                  )}
-                </TouchableOpacity>
+                  </TouchableOpacity>
+                </GlassCard>
               </View>
             )}
-          </View>
 
-          {/* Custom Persona Section */}
-          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <View style={styles.cardHeader}>
-              <MessagesSquare size={20} color={colors.secondary} />
-              <Text style={[styles.cardTitle, { color: colors.text }]}>
-                {t("settings.ai.customPersona")}
-              </Text>
-            </View>
-
-            <Text style={[styles.cardDesc, { color: colors.subText, marginBottom: 16 }]}>
-              {t("settings.ai.customPersonaDesc")}
-            </Text>
-
-            <TextInput
-              style={[
-                styles.textArea,
-                {
-                  color: colors.text,
-                  backgroundColor: isDarkMode ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.02)",
-                  borderColor: isPromptSaved ? colors.success : colors.border,
-                },
-              ]}
-              placeholder={t("settings.ai.personaPlaceholder")}
-              placeholderTextColor={colors.subText}
-              value={inputPrompt}
-              onChangeText={setInputPrompt}
-              multiline
-              numberOfLines={4}
-              textAlignVertical="top"
-            />
-
-            <TouchableOpacity
-              style={[styles.saveButton, { backgroundColor: colors.secondary || colors.primary }]}
-              onPress={handleSavePrompt}
-            >
-              {isPromptSaved ? (
-                <View style={styles.saveContent}>
-                  <CheckCircle2 size={20} color="#FFFFFF" />
-                  <Text style={styles.saveButtonText}>{t("common.success")}</Text>
+            {/* Görüntü Üretici */}
+            <View style={{ marginBottom: 20 }}>
+              <GlassCard>
+                <View style={styles.cardHeader}>
+                  <Sparkles size={20} color={colors.info} />
+                  <Text style={[styles.cardTitle, { color: colors.text }]}>{t("settings.ai.imageGenModel")}</Text>
                 </View>
-              ) : (
-                <View style={styles.saveContent}>
-                  <Sparkles size={20} color="#FFFFFF" />
-                  <Text style={styles.saveButtonText}>{t("settings.ai.updatePersona")}</Text>
+                <View style={styles.providerGrid}>
+                  <TouchableOpacity
+                    style={[styles.providerOption, { backgroundColor: imageProvider === 'pollinations' ? colors.info + '15' : 'rgba(255,255,255,0.05)', borderColor: imageProvider === 'pollinations' ? colors.info : colors.border }]}
+                    onPress={() => { setImageProvider('pollinations'); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); }}
+                  >
+                    <Sparkles size={20} color={imageProvider === 'pollinations' ? colors.info : colors.subText} />
+                    <Text style={[styles.providerLabel, { color: imageProvider === 'pollinations' ? colors.text : colors.subText }]}>Pollinations</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.providerOption, { backgroundColor: imageProvider === 'local' ? colors.info + '15' : 'rgba(255,255,255,0.05)', borderColor: imageProvider === 'local' ? colors.info : colors.border }]}
+                    onPress={() => { setImageProvider('local'); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); }}
+                  >
+                    <Server size={20} color={imageProvider === 'local' ? colors.info : colors.subText} />
+                    <Text style={[styles.providerLabel, { color: imageProvider === 'local' ? colors.text : colors.subText }]}>Local SD</Text>
+                  </TouchableOpacity>
                 </View>
-              )}
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.resetActionCard, { borderColor: '#EF4444' + '30', marginTop: 12 }]}
-              onPress={resetPrompt}
-              activeOpacity={0.8}
-            >
-              <LinearGradient
-                colors={['#EF4444' + '15', 'transparent']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.resetActionGradient}
-              >
-                <RotateCcw size={20} color="#EF4444" />
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.resetActionTitle, { color: "#EF4444" }]}>
-                    {t("settings.ai.resetPromptTitle")}
-                  </Text>
-                  <Text style={[styles.resetActionDesc, { color: colors.subText }]}>
-                    {t("settings.ai.resetPromptConfirm")}
-                  </Text>
-                </View>
-              </LinearGradient>
-            </TouchableOpacity>
-          </View>
-
-          {/* AI Chat Sounds Section */}
-          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <View style={styles.cardHeader}>
-              <Volume2 size={20} color={colors.primary} />
-              <Text style={[styles.cardTitle, { color: colors.text }]}>
-                {t("settings.ai.chatSounds")}
-              </Text>
-            </View>
-
-            <View style={[styles.settingRow, { marginBottom: 20 }]}>
-              <View style={styles.settingText}>
-                <Text style={[styles.cardDesc, { color: colors.subText }]}>
-                  {t("settings.ai.chatSoundsDesc")}
-                </Text>
-              </View>
-              <Switch
-                value={chatSoundsEnabled}
-                onValueChange={(val) => {
-                  setChatSoundsEnabled(val);
-                  if (val) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                }}
-                trackColor={{ false: "#767577", true: colors.primary + '80' }}
-                thumbColor={chatSoundsEnabled ? colors.primary : "#f4f3f4"}
-              />
-            </View>
-
-            {chatSoundsEnabled && (
-              <View style={styles.soundTypeContainer}>
-                <Text style={[styles.soundTypeTitle, { color: colors.text }]}>
-                  {t("settings.ai.soundType")}
-                </Text>
-                <View style={styles.soundTypeGrid}>
-                  {[
-                    { id: 'pop', label: t("settings.ai.pop"), icon: Radio },
-                    { id: 'digital', label: t("settings.ai.digital"), icon: Zap },
-                    { id: 'minimal', label: t("settings.ai.minimal"), icon: ShieldCheck },
-                  ].map((item) => (
-                    <TouchableOpacity
-                      key={item.id}
-                      style={[
-                        styles.soundOption,
-                        {
-                          backgroundColor: chatSoundType === item.id ? colors.primary + '15' : 'transparent',
-                          borderColor: chatSoundType === item.id ? colors.primary : colors.border,
-                        }
-                      ]}
-                      onPress={() => {
-                        setChatSoundType(item.id as any);
-                        if (item.id === 'pop') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                        else if (item.id === 'digital') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-                        else Haptics.selectionAsync();
-                      }}
-                    >
-                      <item.icon size={18} color={chatSoundType === item.id ? colors.primary : colors.subText} />
-                      <Text style={[
-                        styles.soundOptionLabel,
-                        { color: chatSoundType === item.id ? colors.text : colors.subText }
-                      ]}>
-                        {item.label}
-                      </Text>
+                {imageProvider === 'pollinations' && (
+                  <View style={{ marginTop: 16 }}>
+                    <TextInput
+                      style={[styles.input, { color: colors.text, backgroundColor: 'rgba(255,255,255,0.05)', borderColor: isPollinationsSaved ? colors.success : colors.border }]}
+                      placeholder="pk_..."
+                      placeholderTextColor={colors.subText}
+                      value={inputPollinationsKey}
+                      onChangeText={setInputPollinationsKey}
+                      secureTextEntry
+                      autoCapitalize="none"
+                    />
+                    <TouchableOpacity style={[styles.saveButton, { backgroundColor: colors.info }]} onPress={handleSavePollinations}>
+                      <View style={styles.saveContent}>
+                        {isPollinationsSaved ? <CheckCircle2 size={20} color="#FFFFFF" /> : <Save size={20} color="#FFFFFF" />}
+                        <Text style={styles.saveButtonText}>{isPollinationsSaved ? t("common.success") : t("settings.ai.saveKey")}</Text>
+                      </View>
                     </TouchableOpacity>
-                  ))}
+                  </View>
+                )}
+                {imageProvider === 'local' && (
+                  <View style={{ marginTop: 16 }}>
+                    <TextInput
+                      style={[styles.input, { color: colors.text, backgroundColor: 'rgba(255,255,255,0.05)', borderColor: colors.border }]}
+                      placeholder={t("settings.ai.localIpPlaceholder")}
+                      placeholderTextColor={colors.subText}
+                      value={inputLocalSdIp}
+                      onChangeText={setInputLocalSdIp}
+                      autoCapitalize="none"
+                    />
+                    <TextInput
+                      style={[styles.input, { color: colors.text, backgroundColor: 'rgba(255,255,255,0.05)', borderColor: colors.border, marginBottom: 20 }]}
+                      placeholder={t("settings.ai.localSdGenPlaceholder")}
+                      placeholderTextColor={colors.subText}
+                      value={inputLocalSdModel}
+                      onChangeText={setInputLocalSdModel}
+                      autoCapitalize="none"
+                    />
+                    <TouchableOpacity style={[styles.saveButton, { backgroundColor: colors.info }]} onPress={handleSaveLocalSd}>
+                      <View style={styles.saveContent}>
+                        {isLocalSdSaved ? <CheckCircle2 size={20} color="#FFFFFF" /> : <Save size={20} color="#FFFFFF" />}
+                        <Text style={styles.saveButtonText}>{isLocalSdSaved ? t("common.success") : t("settings.ai.saveImageSettings")}</Text>
+                      </View>
+                    </TouchableOpacity>
+                  </View>
+                )}
+              </GlassCard>
+            </View>
+
+            {/* Persona Section */}
+            <View style={{ marginBottom: 24 }}>
+              <GlassCard>
+                <View style={styles.cardHeader}>
+                  <MessagesSquare size={20} color={colors.secondary} />
+                  <Text style={[styles.cardTitle, { color: colors.text }]}>{t("settings.ai.customPersona")}</Text>
                 </View>
-              </View>
-            )}
-          </View>
-
-          {/* Features Information */}
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>{t("settings.ai.whatYouGet")}</Text>
-
-          <View style={styles.featuresList}>
-            <View style={[styles.featureCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-              <LinearGradient
-                colors={[colors.primary + '10', 'transparent']}
-                style={styles.featureGradient}
-              >
-                <Zap size={24} color={colors.warning} />
-                <Text style={[styles.featureTitle, { color: colors.text }]}>{t("settings.ai.smartRefineTitle")}</Text>
-                <Text style={[styles.featureDesc, { color: colors.subText }]}>
-                  {t("settings.ai.smartRefineDesc")}
-                </Text>
-              </LinearGradient>
+                <TextInput
+                  style={[styles.textArea, { color: colors.text, backgroundColor: 'rgba(255,255,255,0.05)', borderColor: isPromptSaved ? colors.success : colors.border }]}
+                  placeholder={t("settings.ai.personaPlaceholder")}
+                  placeholderTextColor={colors.subText}
+                  value={inputPrompt}
+                  onChangeText={setInputPrompt}
+                  multiline
+                  numberOfLines={4}
+                  textAlignVertical="top"
+                />
+                <TouchableOpacity style={[styles.saveButton, { backgroundColor: colors.secondary || colors.primary }]} onPress={handleSavePrompt}>
+                  <View style={styles.saveContent}>
+                    {isPromptSaved ? <CheckCircle2 size={20} color="#FFFFFF" /> : <Sparkles size={20} color="#FFFFFF" />}
+                    <Text style={styles.saveButtonText}>{isPromptSaved ? t("common.success") : t("settings.ai.updatePersona")}</Text>
+                  </View>
+                </TouchableOpacity>
+                <TouchableOpacity style={[styles.resetActionCard, { borderColor: '#EF4444' + '30', marginTop: 12 }]} onPress={resetPrompt}>
+                  <LinearGradient colors={['#EF4444' + '15', 'transparent']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.resetActionGradient}>
+                    <RotateCcw size={20} color="#EF4444" />
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.resetActionTitle, { color: "#EF4444" }]}>{t("settings.ai.resetPromptTitle")}</Text>
+                    </View>
+                  </LinearGradient>
+                </TouchableOpacity>
+              </GlassCard>
             </View>
 
-            <View style={[styles.featureCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-              <LinearGradient
-                colors={[colors.secondary + '10', 'transparent']}
-                style={styles.featureGradient}
-              >
-                <Sparkles size={24} color={colors.info} />
-                <Text style={[styles.featureTitle, { color: colors.text }]}>{t("settings.ai.aiMotivationTitle")}</Text>
-                <Text style={[styles.featureDesc, { color: colors.subText }]}>
-                  {t("settings.ai.aiMotivationDesc")}
-                </Text>
-              </LinearGradient>
+            {/* Feature Cards */}
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>{t("settings.ai.whatYouGet")}</Text>
+            <View style={styles.featuresList}>
+              <GlassCard>
+                <View style={{ gap: 10 }}>
+                  <Zap size={24} color={colors.warning} />
+                  <Text style={[styles.featureTitle, { color: colors.text }]}>{t("settings.ai.smartRefineTitle")}</Text>
+                  <Text style={[styles.featureDesc, { color: colors.subText }]}>{t("settings.ai.smartRefineDesc")}</Text>
+                </View>
+              </GlassCard>
+              <GlassCard>
+                <View style={{ gap: 10 }}>
+                  <Sparkles size={24} color={colors.info} />
+                  <Text style={[styles.featureTitle, { color: colors.text }]}>{t("settings.ai.aiMotivationTitle")}</Text>
+                  <Text style={[styles.featureDesc, { color: colors.subText }]}>{t("settings.ai.aiMotivationDesc")}</Text>
+                </View>
+              </GlassCard>
             </View>
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+          </ScrollView>
+        </KeyboardAvoidingView>
 
-      <CustomAlert
-        visible={resetAlertVisible}
-        title={t("settings.ai.resetPromptTitle")}
-        message={t("settings.ai.resetPromptConfirm")}
-        type="danger"
-        confirmText={t("settings.ai.reset")}
-        cancelText={t("common.cancel")}
-        onConfirm={confirmResetPrompt}
-        onCancel={() => setResetAlertVisible(false)}
-      />
-    </SafeAreaView>
+        <CustomAlert
+          visible={resetAlertVisible}
+          title={t("settings.ai.resetPromptTitle")}
+          message={t("settings.ai.resetPromptConfirm")}
+          type="danger"
+          confirmText={t("settings.ai.reset")}
+          cancelText={t("common.cancel")}
+          onConfirm={confirmResetPrompt}
+          onCancel={() => setResetAlertVisible(false)}
+        />
+      </SafeAreaView>
   );
 }
 
@@ -1135,21 +737,10 @@ const styles = StyleSheet.create({
   title: { fontSize: 28, fontWeight: "800", marginBottom: 4 },
   subtitle: { fontSize: 15, fontWeight: "500", textAlign: "center" },
   scrollView: { flex: 1 },
-  scrollContent: { padding: 20, paddingBottom: 100 },
-  card: {
-    borderRadius: 24,
-    padding: 20,
-    marginBottom: 20,
-    borderWidth: 1,
-    elevation: 2,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-  },
-  cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
+  scrollContent: { padding: 20 },
   cardTitle: { fontSize: 17, fontWeight: "700" },
   cardDesc: { fontSize: 14, lineHeight: 20 },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 16 },
   settingRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   settingText: { flex: 1 },
   input: {
@@ -1165,11 +756,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     borderWidth: 1,
     marginBottom: 12,
-    minHeight: 100,
-  },
-  resetIcon: {
-    padding: 4,
-    marginLeft: 'auto',
+    minHeight: 120,
   },
   helpLink: {
     flexDirection: "row",
@@ -1182,11 +769,6 @@ const styles = StyleSheet.create({
   saveButton: {
     borderRadius: 16,
     overflow: "hidden",
-    elevation: 4,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
   },
   saveContent: {
     flexDirection: 'row',
@@ -1196,10 +778,8 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   saveButtonText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
-  sectionTitle: { fontSize: 18, fontWeight: "700", marginBottom: 16, marginLeft: 4 },
+  sectionTitle: { fontSize: 18, fontWeight: "700", marginBottom: 16, marginLeft: 4, marginTop: 10 },
   featuresList: { gap: 16 },
-  featureCard: { borderRadius: 20, overflow: 'hidden', borderWidth: 1 },
-  featureGradient: { padding: 20, gap: 10 },
   featureTitle: { fontSize: 16, fontWeight: "700" },
   featureDesc: { fontSize: 13, lineHeight: 18 },
   resetActionCard: {
@@ -1216,40 +796,6 @@ const styles = StyleSheet.create({
   resetActionTitle: {
     fontSize: 15,
     fontWeight: '700',
-  },
-  resetActionDesc: {
-    fontSize: 12,
-    opacity: 0.8,
-  },
-  soundTypeContainer: {
-    marginTop: 0,
-  },
-  soundTypeTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    marginBottom: 12,
-  },
-  soundTypeGrid: {
-    flexDirection: 'row',
-    gap: 10,
-    flexWrap: 'wrap',
-  },
-  soundOption: {
-    flex: 1,
-    minWidth: '28%',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 12,
-    paddingHorizontal: 4,
-    borderRadius: 12,
-    borderWidth: 1,
-  },
-  soundOptionLabel: {
-    fontSize: 11,
-    fontWeight: "700",
-    textAlign: "center",
   },
   providerGrid: {
     flexDirection: "row",
@@ -1297,25 +843,5 @@ const styles = StyleSheet.create({
   activeModelHint: {
     fontSize: 12,
     fontStyle: 'italic',
-  },
-  setupInfoBox: {
-    borderRadius: 12,
-    padding: 14,
-    borderWidth: 1,
-    marginBottom: 16,
-  },
-  setupInfoHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 10,
-  },
-  setupInfoTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  setupInfoText: {
-    fontSize: 12,
-    lineHeight: 20,
   },
 });

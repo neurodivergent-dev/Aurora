@@ -6,7 +6,6 @@ import { useAIStore } from '../store/aiStore';
 import { useMusicStore } from '../store/musicStore';
 import { aiService } from '../services/aiService';
 import { ChatMessage } from '../types/chat';
-import { soundService } from '../services/SoundService';
 import { handleThemeActions } from '../screens/AIChatScreen/handlers/themeHandler';
 import { handleMusicActions } from '../screens/AIChatScreen/handlers/musicHandler';
 import { handleSettingsActions } from '../screens/AIChatScreen/handlers/settingsHandler';
@@ -38,11 +37,8 @@ export const useAIChat = () => {
     if (!chatSoundsEnabled) return;
     try {
       if (chatSoundType === 'pop') {
-        soundService.playClick();
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       } else if (chatSoundType === 'digital') {
-        if (type === 'receive') soundService.playComplete();
-        else soundService.playClick();
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       } else {
         Haptics.selectionAsync();
@@ -89,7 +85,7 @@ export const useAIChat = () => {
       // Context preparation (will be passed to aiService)
       const musicStore = useMusicStore.getState();
       const musicContext = `Current Song: ${musicStore.currentTrack?.title || 'None'}`;
-      
+
       const response = await aiService.chat(
         userMessage.text,
         chatMessages.map(m => ({ role: m.role, parts: [{ text: m.text }] })),

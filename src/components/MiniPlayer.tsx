@@ -86,11 +86,18 @@ export const MiniPlayer: React.FC = () => {
         style={[
           styles.container,
           {
-            backgroundColor: colors.card,
-            borderColor: colors.border,
+            borderColor: isDarkMode ? 'rgba(255, 255, 255, 0.15)' : 'rgba(255, 255, 255, 0.5)',
           }
         ]}
       >
+        <BlurView
+          intensity={isDarkMode ? 30 : 60}
+          tint={isDarkMode ? "dark" : "light"}
+          style={[
+            StyleSheet.absoluteFill,
+            { backgroundColor: isDarkMode ? 'rgba(0, 0, 0, 0.3)' : 'rgba(255, 255, 255, 0.4)' }
+          ]}
+        />
         {!isSelectionMode ? (
           /* NORMAL MINI PLAYER MODE */
           <View style={styles.contentRow}>
@@ -316,11 +323,6 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     overflow: 'hidden',
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 10,
-    elevation: 8,
   },
   contentRow: {
     flex: 1,

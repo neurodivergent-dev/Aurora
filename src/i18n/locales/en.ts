@@ -16,6 +16,9 @@ export default {
     update: 'Update',
     create: 'Create',
     language: 'en',
+    settings: 'Settings',
+    error: 'Error',
+    retry: 'Retry',
     errorBoundary: {
       title: 'Oops! Something Went Wrong',
       description: 'An unexpected error occurred. You can try restarting the app or try again.',
@@ -245,7 +248,7 @@ export default {
     effectFlow: 'Cyber Flow',
     effectBlackhole: 'Cosmic Black Hole',
     effectStardust: 'Stardust Velocity',
-    effectNeural: 'Neural Interface',
+    effectNeon: 'Neon Aura',
     effectDna: 'DNA Structure',
     effectWinamp: 'Winamp Viz',
     effectNone: 'None',
@@ -309,6 +312,7 @@ export default {
     library: 'Library',
     playlists: 'Playlists',
     ai: 'AI DJ',
+    visualizer: 'Visualizer',
     settings: 'Settings',
   },
   playlist_screen: {

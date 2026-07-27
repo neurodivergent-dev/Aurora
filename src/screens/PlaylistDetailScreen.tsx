@@ -16,7 +16,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMusicStore, Track } from "../store/musicStore";
-import { soundService } from "../services/SoundService";
 import { useTranslation } from "react-i18next";
 import * as Haptics from "expo-haptics";
 
@@ -45,7 +44,6 @@ export const PlaylistDetailScreen: React.FC = () => {
   const playlistStats = `${filteredPlaylist.length} ${t("playlist_screen.track")}`;
 
   const playFeedback = () => {
-    soundService.playClick();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
   };
 
@@ -68,8 +66,8 @@ export const PlaylistDetailScreen: React.FC = () => {
         colors={[colors.primary, colors.secondary || colors.primary]}
         style={[styles.header, { paddingTop: insets.top + 20 }]}
       >
-        <TouchableOpacity 
-          style={styles.backBtn} 
+        <TouchableOpacity
+          style={styles.backBtn}
           onPress={() => router.back()}
           accessibilityRole="button"
           accessibilityLabel={t("a11y.goBack")}
@@ -90,13 +88,13 @@ export const PlaylistDetailScreen: React.FC = () => {
         </View>
       </LinearGradient>
 
-      <ScrollView 
+      <ScrollView
         style={styles.content}
         contentContainerStyle={{ paddingBottom: 100 }}
         showsVerticalScrollIndicator={false}
       >
         <Text style={[styles.sectionTitle, { color: colors.text }]}>{t("playlist_screen.tracks")}</Text>
-        
+
         {filteredPlaylist.length === 0 && (
           <View style={{ alignItems: 'center', marginTop: 40 }}>
             <Music size={40} color={colors.subText} />
@@ -107,8 +105,8 @@ export const PlaylistDetailScreen: React.FC = () => {
         {filteredPlaylist.map((track, index) => {
           const isCurrent = currentTrack?.id === track.id;
           return (
-            <Animated.View 
-              key={track.id} 
+            <Animated.View
+              key={track.id}
               entering={FadeInDown.delay(index * 50)}
             >
               <TouchableOpacity

@@ -13,6 +13,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Stack, useRouter } from "expo-router";
 import { useTheme } from "../components/ThemeProvider";
 import { useTranslation } from "react-i18next";
+import { GlassCard } from "../components/GlassCard";
+import { BackgroundEffects } from "../components/BackgroundEffects";
 import {
   ChevronLeft,
   Download,
@@ -138,13 +140,14 @@ export default function BackupSettingsScreen() {
       <SafeAreaView
         style={[styles.container, { backgroundColor: colors.background }]}
       >
+        <BackgroundEffects />
+        
         <LinearGradient
           colors={[colors.primary, colors.secondary || colors.primary]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[styles.header, { paddingTop: insets.top + 12 }]}
         >
-
           {/* Decorative background elements */}
           <View style={styles.headerDecorationCircle1} />
           <View style={styles.headerDecorationCircle2} />
@@ -177,9 +180,11 @@ export default function BackupSettingsScreen() {
           <View style={styles.rightPlaceholder} />
         </LinearGradient>
 
-        <ScrollView style={styles.scrollView}>
+        <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 60 }}>
           <View style={styles.contentHeader}>
-            <Download size={32} color={colors.primary} />
+            <View style={[styles.mainIconWrapper, { backgroundColor: colors.primary + '15', borderColor: colors.primary + '30', borderWidth: 1.5 }]}>
+              <Download size={32} color={colors.primary} />
+            </View>
             <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
               {t("backup.title")}
             </Text>
@@ -189,80 +194,79 @@ export default function BackupSettingsScreen() {
           </View>
 
           {/* Export Options */}
-          <LinearGradient
-            colors={[colors.primary + '10', colors.secondary + '10']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={[styles.section, { borderWidth: 1, borderColor: colors.primary + '20' }]}
-          >
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>
-              {t("backup.export")}
-            </Text>
+          <View style={{ marginBottom: 24 }}>
+            <GlassCard>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>
+                {t("backup.export")}
+              </Text>
 
-            <TouchableOpacity
-              style={[styles.optionButton, { backgroundColor: colors.card }]}
-              onPress={handleExport}
-              accessibilityRole="button"
-              accessibilityLabel={`${t("backup.exportJSON")}, ${t("backup.exportJSONDescription")}`}
-            >
-              <Download size={24} color={colors.primary} />
-              <View style={styles.optionContent}>
-                <Text style={[styles.optionTitle, { color: colors.text }]}>
-                  {t("backup.exportJSON")}
-                </Text>
-                <Text
-                  style={[styles.optionDescription, { color: colors.subText }]}
-                >
-                  {t("backup.exportJSONDescription")}
-                </Text>
-              </View>
-            </TouchableOpacity>
-          </LinearGradient>
+              <TouchableOpacity
+                style={[styles.optionButton, { backgroundColor: colors.primary + '08', borderColor: colors.primary + '20', borderWidth: 1 }]}
+                onPress={handleExport}
+                accessibilityRole="button"
+                accessibilityLabel={`${t("backup.exportJSON")}, ${t("backup.exportJSONDescription")}`}
+              >
+                <View style={[styles.optionIconCircle, { backgroundColor: colors.primary + '20' }]}>
+                  <Download size={20} color={colors.primary} />
+                </View>
+                <View style={styles.optionContent}>
+                  <Text style={[styles.optionTitle, { color: colors.text }]}>
+                    {t("backup.exportJSON")}
+                  </Text>
+                  <Text
+                    style={[styles.optionDescription, { color: colors.subText }]}
+                    numberOfLines={2}
+                  >
+                    {t("backup.exportJSONDescription")}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            </GlassCard>
+          </View>
 
           {/* Import Options */}
-          <LinearGradient
-            colors={[colors.primary + '10', colors.secondary + '10']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={[styles.section, { borderWidth: 1, borderColor: colors.primary + '20' }]}
-          >
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>
-              {t("backup.import")}
-            </Text>
-
-            <TouchableOpacity
-              style={[styles.optionButton, { backgroundColor: colors.card }]}
-              onPress={handleImport}
-              accessibilityRole="button"
-              accessibilityLabel={`${t("backup.importJSON")}, ${t("backup.importJSONDescription")}`}
-            >
-              <Upload size={24} color={colors.secondary} />
-              <View style={styles.optionContent}>
-                <Text style={[styles.optionTitle, { color: colors.text }]}>
-                  {t("backup.importJSON")}
-                </Text>
-                <Text
-                  style={[styles.optionDescription, { color: colors.subText }]}
-                >
-                  {t("backup.importJSONDescription")}
-                </Text>
-              </View>
-            </TouchableOpacity>
-          </LinearGradient>
-
-          {/* Info Card - Redesigned */}
-          <View style={[styles.infoCardContainer, { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }]}>
-            <LinearGradient
-              colors={[isDarkMode ? colors.primary + '20' : colors.primary + '10', isDarkMode ? colors.secondary + '20' : colors.secondary + '10']}
-              style={styles.infoCardGradient}
-            >
-              <View style={[styles.infoIconCircle, { backgroundColor: colors.primary + '20' }]}>
-                <Info size={20} color={colors.primary} />
-              </View>
-              <Text style={[styles.infoText, { color: colors.text }]} accessible={true} accessibilityRole="text">
-                {t("backup.info")}
+          <View style={{ marginBottom: 24 }}>
+            <GlassCard>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>
+                {t("backup.import")}
               </Text>
-            </LinearGradient>
+
+              <TouchableOpacity
+                style={[styles.optionButton, { backgroundColor: colors.secondary + '08', borderColor: colors.secondary + '20', borderWidth: 1 }]}
+                onPress={handleImport}
+                accessibilityRole="button"
+                accessibilityLabel={`${t("backup.importJSON")}, ${t("backup.importJSONDescription")}`}
+              >
+                <View style={[styles.optionIconCircle, { backgroundColor: colors.secondary + '20' }]}>
+                  <Upload size={20} color={colors.secondary} />
+                </View>
+                <View style={styles.optionContent}>
+                  <Text style={[styles.optionTitle, { color: colors.text }]}>
+                    {t("backup.importJSON")}
+                  </Text>
+                  <Text
+                    style={[styles.optionDescription, { color: colors.subText }]}
+                    numberOfLines={2}
+                  >
+                    {t("backup.importJSONDescription")}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            </GlassCard>
+          </View>
+
+          {/* Info Card - Redesigned with GlassCard */}
+          <View style={{ marginBottom: 40 }}>
+            <GlassCard style={{ borderColor: colors.primary + '40', borderWidth: 1.5 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <View style={[styles.infoIconCircle, { backgroundColor: colors.primary + '15' }]}>
+                  <Info size={20} color={colors.primary} />
+                </View>
+                <Text style={[styles.infoText, { color: colors.text }]} accessible={true} accessibilityRole="text">
+                  {t("backup.info")}
+                </Text>
+              </View>
+            </GlassCard>
           </View>
         </ScrollView>
       </SafeAreaView>
@@ -366,70 +370,75 @@ const styles = StyleSheet.create({
   },
   contentHeader: {
     alignItems: "center",
-    marginVertical: 24,
+    marginVertical: 32,
+  },
+  mainIconWrapper: {
+    width: 80,
+    height: 80,
+    borderRadius: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
   },
   title: {
     fontSize: 28,
-    fontWeight: "700",
-    marginTop: 12,
+    fontWeight: "800",
+    marginTop: 8,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 16,
     textAlign: "center",
-  },
-  section: {
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 24,
+    opacity: 0.7,
   },
   sectionTitle: {
     fontSize: 18,
-    fontWeight: "600",
-    marginBottom: 16,
+    fontWeight: "700",
+    marginBottom: 20,
+    opacity: 0.6,
+    textTransform: 'uppercase',
+    letterSpacing: 1.5,
   },
   optionButton: {
     flexDirection: "row",
     alignItems: "center",
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 12,
+    padding: 12,
+    borderRadius: 20,
+  },
+  optionIconCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   optionContent: {
     flex: 1,
     marginLeft: 16,
   },
   optionTitle: {
-    fontSize: 16,
-    fontWeight: "600",
+    fontSize: 17,
+    fontWeight: "700",
     marginBottom: 4,
   },
   optionDescription: {
     fontSize: 14,
-  },
-  infoCardContainer: {
-    borderRadius: 24,
-    marginBottom: 40,
-    overflow: 'hidden',
-  },
-  infoCardGradient: {
-    padding: 20,
-    flexDirection: 'row',
-    alignItems: 'center',
+    lineHeight: 20,
   },
   infoIconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 16,
   },
   infoText: {
     fontSize: 14,
-    lineHeight: 20,
+    lineHeight: 22,
     flex: 1,
     fontWeight: '500',
+    opacity: 0.9,
   },
   modalOverlay: {
     flex: 1,

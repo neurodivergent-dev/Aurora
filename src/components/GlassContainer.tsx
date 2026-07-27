@@ -10,16 +10,16 @@ interface GlassContainerProps {
   onClose?: () => void;
 }
 
-export const GlassContainer: React.FC<GlassContainerProps> = ({ 
-  children, 
+export const GlassContainer: React.FC<GlassContainerProps> = ({
+  children,
   intensity = 70,
-  onClose 
+  onClose
 }) => {
   const { isDarkMode } = useTheme();
 
   return (
-    <Animated.View 
-      entering={FadeIn.duration(300)} 
+    <Animated.View
+      entering={FadeIn.duration(300)}
       exiting={FadeOut.duration(200)}
       style={styles.container}
     >
@@ -29,19 +29,17 @@ export const GlassContainer: React.FC<GlassContainerProps> = ({
           tint={isDarkMode ? 'dark' : 'light'}
           style={StyleSheet.absoluteFill}
         >
-          <View 
+          <View
             style={[
-              styles.overlay, 
-              { 
-                backgroundColor: isDarkMode 
-                  ? 'rgba(0, 0, 0, 0.6)' 
-                  : 'rgba(255, 255, 255, 0.4)' 
+              styles.overlay,
+              {
+                backgroundColor: 'transparent'
               }
-            ]} 
+            ]}
           />
         </BlurView>
       </TouchableWithoutFeedback>
-      
+
       <View style={styles.content}>
         {children}
       </View>

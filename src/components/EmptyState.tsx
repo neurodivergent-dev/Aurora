@@ -7,7 +7,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import Animated, { FadeInDown, FadeIn, ZoomIn } from "react-native-reanimated";
 import { useMusicStore } from "../store/musicStore";
 import * as Haptics from "expo-haptics";
-import { soundService } from "../services/SoundService";
 
 const { width } = Dimensions.get("window");
 
@@ -17,18 +16,17 @@ export const EmptyState: React.FC = () => {
   const { loadLocalMusic } = useMusicStore();
 
   const handleAddMusic = () => {
-    soundService.playClick();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     loadLocalMusic();
   };
 
   return (
     <View style={styles.container}>
-      <Animated.View 
+      <Animated.View
         entering={FadeIn.duration(1000)}
         style={[
-          styles.sexyCard, 
-          { 
+          styles.sexyCard,
+          {
             backgroundColor: isDarkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
             borderColor: colors.primary + '30'
           }
@@ -38,11 +36,11 @@ export const EmptyState: React.FC = () => {
           colors={[colors.primary + '10', 'transparent']}
           style={StyleSheet.absoluteFill}
         />
-        
+
         <Animated.View entering={ZoomIn.delay(300).duration(600)} style={styles.illustration}>
           <View style={[styles.iconCircle, { backgroundColor: colors.primary + '15' }]}>
             <Headphones size={48} color={colors.primary} strokeWidth={1.5} />
-            <Animated.View 
+            <Animated.View
               entering={FadeIn.delay(800)}
               style={styles.sparklePos}
             >
@@ -59,9 +57,9 @@ export const EmptyState: React.FC = () => {
             {t("playlist_screen.localFilesDesc")}
           </Text>
         </Animated.View>
-        
+
         <Animated.View entering={FadeInDown.delay(700).duration(600)}>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={[styles.addBtn, { backgroundColor: colors.primary }]}
             onPress={handleAddMusic}
             activeOpacity={0.8}

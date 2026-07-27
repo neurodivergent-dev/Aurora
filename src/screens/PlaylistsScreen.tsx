@@ -13,13 +13,14 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../components/ThemeProvider";
 import { BackgroundEffects } from "../components/BackgroundEffects/";
 import { Search, Plus, PlayCircle, Music, Headphones, Flame, RefreshCw, ChevronRight, Trash2, Edit2, Heart } from "lucide-react-native";
+import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { FadeInDown, FadeInRight, FadeIn } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import { useMusicStore, Track, UserPlaylist } from "../store/musicStore";
-import { soundService } from "../services/SoundService";
 import { KeyboardAvoidingView, Platform, Modal } from "react-native";
+import { GlassCard } from "../components/GlassCard";
 
 import * as Haptics from "expo-haptics";
 import { EmptyState } from "../components/EmptyState";
@@ -45,7 +46,6 @@ export const PlaylistsScreen: React.FC = () => {
   const favoritesCount = useMemo(() => favoriteTrackIds.length, [favoriteTrackIds]);
 
   const playFeedback = () => {
-    soundService.playClick();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
   };
 
@@ -167,8 +167,8 @@ export const PlaylistsScreen: React.FC = () => {
         <Animated.View entering={FadeInDown.delay(100)} style={styles.headerContent}>
           <Text style={styles.headerTitle}>{t("playlist_screen.title")}</Text>
           <View style={styles.headerIcons}>
-            <TouchableOpacity 
-              style={styles.iconBtn} 
+            <TouchableOpacity
+              style={styles.iconBtn}
               onPress={() => { playFeedback(); loadLocalMusic(); }}
               accessibilityRole="button"
               accessibilityLabel={t("a11y.addMusic")}
@@ -194,16 +194,17 @@ export const PlaylistsScreen: React.FC = () => {
             </Text>
 
             <ScrollView
-              horizontal
+              horizontal={featuredTracks.length > 0}
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.featuredList}
+              contentContainerStyle={[styles.featuredList, featuredTracks.length === 0 && { paddingHorizontal: 0 }]}
               snapToInterval={width * 0.6 + 20}
               decelerationRate="fast"
+              scrollEnabled={featuredTracks.length > 0}
             >
               {featuredTracks.map((track, index) => (
-                <TouchableOpacity 
-                  key={track.id} 
-                  activeOpacity={0.8} 
+                <TouchableOpacity
+                  key={track.id}
+                  activeOpacity={0.8}
                   onPress={() => handlePlayTrack(track)}
                   accessibilityRole="button"
                   accessibilityLabel={t("a11y.trackPlaying", { title: track.title, artist: track.artist || 'Aurora' })}
@@ -231,7 +232,9 @@ export const PlaylistsScreen: React.FC = () => {
               ))}
 
               {featuredTracks.length === 0 && (
-                <EmptyState />
+                <View style={{ width: width, alignItems: 'center', justifyContent: 'center' }}>
+                  <EmptyState />
+                </View>
               )}
             </ScrollView>
           </Animated.View>
@@ -240,120 +243,161 @@ export const PlaylistsScreen: React.FC = () => {
           <Animated.View entering={FadeInDown.delay(400)} style={styles.librarySection}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>{t("playlist_screen.sections.collection")}</Text>
 
-            <TouchableOpacity
-              style={[styles.libraryItem, { backgroundColor: colors.card, borderColor: colors.border }]}
-              onPress={() => {
-                if (favoritesCount > 0) {
-                  playFeedback();
-                  router.push({
-                    pathname: "/playlist-detail",
-                    params: { id: 'favorites' }
-                  });
-                }
-              }}
-              accessibilityRole="button"
-              accessibilityLabel={`${t("playlist_screen.myFavorites")}, ${favoritesCount} ${t("playlist_screen.track")}`}
-            >
-              <View style={[styles.libraryIconWrapper, { backgroundColor: "#FF4444" }]}>
-                <Heart size={24} color="#FFF" fill="#FFF" />
-              </View>
-              <View style={styles.libraryItemInfo}>
-                <Text style={[styles.libraryItemTitle, { color: colors.text }]}>{t("playlist_screen.myFavorites")}</Text>
-                <Text style={[styles.libraryItemStats, { color: colors.subText }]}>{favoritesCount} {t("playlist_screen.track")}</Text>
-              </View>
-              <ChevronRight size={20} color={colors.subText} />
-            </TouchableOpacity>
+            <View style={styles.glassLibraryWrapper}>
+              <GlassCard
+                style={styles.libraryItemContainer as any}
+                contentStyle={styles.libraryItemContent}
+              >
+                <TouchableOpacity
+                  style={styles.libraryItemInner}
+                  onPress={() => {
+                    if (favoritesCount > 0) {
+                      playFeedback();
+                      router.push({
+                        pathname: "/playlist-detail",
+                        params: { id: 'favorites' }
+                      });
+                    }
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${t("playlist_screen.myFavorites")}, ${favoritesCount} ${t("playlist_screen.track")}`}
+                >
+                  <View style={[styles.libraryIconWrapper, { backgroundColor: "#FF4444" }]}>
+                    <Heart size={24} color="#FFF" fill="#FFF" />
+                  </View>
+                  <View style={styles.libraryItemInfo}>
+                    <Text style={[styles.libraryItemTitle, { color: colors.text }]}>{t("playlist_screen.myFavorites")}</Text>
+                    <Text style={[styles.libraryItemStats, { color: colors.subText }]}>{favoritesCount} {t("playlist_screen.track")}</Text>
+                  </View>
+                  <ChevronRight size={20} color={colors.subText} />
+                </TouchableOpacity>
+              </GlassCard>
+            </View>
 
-            <TouchableOpacity
-              style={[styles.libraryItem, { backgroundColor: colors.card, borderColor: colors.border }]}
-              onPress={() => {
-                playFeedback();
-                router.replace("/");
-              }}
-              accessibilityRole="button"
-              accessibilityLabel={`${t("home.playlists")}, ${playlist.length} ${t("tabs.library")}`}
-            >
-              <View style={[styles.libraryIconWrapper, { backgroundColor: colors.primary }]}>
-                <Flame size={24} color="#FFF" />
-              </View>
-              <View style={styles.libraryItemInfo}>
-                <Text style={[styles.libraryItemTitle, { color: colors.text }]}>{t("home.playlists")}</Text>
-                <Text style={[styles.libraryItemStats, { color: colors.subText }]}>{playlist.length} {t("tabs.library")}</Text>
-              </View>
-              <ChevronRight size={20} color={colors.subText} />
-            </TouchableOpacity>
+            <View style={styles.glassLibraryWrapper}>
+              <GlassCard
+                style={styles.libraryItemContainer as any}
+                contentStyle={styles.libraryItemContent}
+              >
+                <TouchableOpacity
+                  style={styles.libraryItemInner}
+                  onPress={() => {
+                    playFeedback();
+                    router.replace("/");
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${t("home.playlists")}, ${playlist.length} ${t("tabs.library")}`}
+                >
+                  <View style={[styles.libraryIconWrapper, { backgroundColor: colors.primary }]}>
+                    <Flame size={24} color="#FFF" />
+                  </View>
+                  <View style={styles.libraryItemInfo}>
+                    <Text style={[styles.libraryItemTitle, { color: colors.text }]}>{t("home.playlists")}</Text>
+                    <Text style={[styles.libraryItemStats, { color: colors.subText }]}>{playlist.length} {t("tabs.library")}</Text>
+                  </View>
+                  <ChevronRight size={20} color={colors.subText} />
+                </TouchableOpacity>
+              </GlassCard>
+            </View>
 
-            <TouchableOpacity
-              style={[styles.libraryItem, { backgroundColor: colors.card, borderColor: colors.border }]}
-              onPress={() => { playFeedback(); loadLocalMusic(); }}
-              accessibilityRole="button"
-              accessibilityLabel={`${t("playlist_screen.localFiles")}, ${t("playlist_screen.localFilesDesc")}`}
-            >
-              <View style={[styles.libraryIconWrapper, { backgroundColor: colors.secondary || colors.primary }]}>
-                <Music size={24} color="#FFF" />
-              </View>
-              <View style={styles.libraryItemInfo}>
-                <Text style={[styles.libraryItemTitle, { color: colors.text }]}>{t("playlist_screen.localFiles")}</Text>
-                <Text style={[styles.libraryItemStats, { color: colors.subText }]}>{t("playlist_screen.localFilesDesc")}</Text>
-              </View>
-              <Plus size={20} color={colors.subText} />
-            </TouchableOpacity>
+            <View style={styles.glassLibraryWrapper}>
+              <GlassCard
+                style={styles.libraryItemContainer as any}
+                contentStyle={styles.libraryItemContent}
+              >
+                <TouchableOpacity
+                  style={styles.libraryItemInner}
+                  onPress={() => { playFeedback(); loadLocalMusic(); }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${t("playlist_screen.localFiles")}, ${t("playlist_screen.localFilesDesc")}`}
+                >
+                  <View style={[styles.libraryIconWrapper, { backgroundColor: colors.secondary || colors.primary }]}>
+                    <Music size={24} color="#FFF" />
+                  </View>
+                  <View style={styles.libraryItemInfo}>
+                    <Text style={[styles.libraryItemTitle, { color: colors.text }]}>{t("playlist_screen.localFiles")}</Text>
+                    <Text style={[styles.libraryItemStats, { color: colors.subText }]}>{t("playlist_screen.localFilesDesc")}</Text>
+                  </View>
+                  <Plus size={20} color={colors.subText} />
+                </TouchableOpacity>
+              </GlassCard>
+            </View>
 
             {/* Kullanıcı Listeleri */}
             {myPlaylists.map((list) => (
-              <View key={list.id} style={[styles.libraryItem, { backgroundColor: colors.card, borderColor: colors.border }]}>
-                <TouchableOpacity
-                  style={styles.libraryItemMain}
-                  onPress={() => {
-                    playFeedback();
-                    router.push({
-                      pathname: "/playlist-detail",
-                      params: { id: list.id }
-                    });
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${list.name}, ${list.trackIds.length} ${t("playlist_screen.track")}`}
+              <View key={list.id} style={styles.glassLibraryWrapper}>
+                <GlassCard
+                  style={styles.libraryItemContainer as any}
+                  contentStyle={styles.userPlaylistItemContent}
                 >
-                  <View style={[styles.libraryIconWrapper, { backgroundColor: colors.primary + '30' }]}>
-                    <Music size={24} color={colors.primary} />
-                  </View>
-                  <View style={styles.libraryItemInfo}>
-                    <Text style={[styles.libraryItemTitle, { color: colors.text }]}>{list.name}</Text>
-                    <Text style={[styles.libraryItemStats, { color: colors.subText }]}>{list.trackIds.length} {t("playlist_screen.track")}</Text>
-                  </View>
-                </TouchableOpacity>
-                <View style={styles.libraryItemActions}>
-                  <TouchableOpacity 
-                    onPress={() => handleEditPlaylist(list)} 
-                    style={styles.actionBtn}
+                  <TouchableOpacity
+                    style={styles.libraryItemMain}
+                    onPress={() => {
+                      playFeedback();
+                      router.push({
+                        pathname: "/playlist-detail",
+                        params: { id: list.id }
+                      });
+                    }}
                     accessibilityRole="button"
-                    accessibilityLabel={t("a11y.edit")}
+                    accessibilityLabel={`${list.name}, ${list.trackIds.length} ${t("playlist_screen.track")}`}
                   >
-                    <Edit2 size={18} color={colors.subText} />
+                    <View style={[styles.libraryIconWrapper, { backgroundColor: colors.primary + '30' }]}>
+                      <Music size={24} color={colors.primary} />
+                    </View>
+                    <View style={styles.libraryItemInfo}>
+                      <Text style={[styles.libraryItemTitle, { color: colors.text }]}>{list.name}</Text>
+                      <Text style={[styles.libraryItemStats, { color: colors.subText }]}>{list.trackIds.length} {t("playlist_screen.track")}</Text>
+                    </View>
                   </TouchableOpacity>
-                  <TouchableOpacity 
-                    onPress={() => handleDeletePlaylist(list.id)} 
-                    style={styles.actionBtn}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("a11y.delete")}
-                  >
-                    <Trash2 size={18} color="#FF6B6B" />
-                  </TouchableOpacity>
-                </View>
+                  <View style={styles.libraryItemActions}>
+                    <TouchableOpacity
+                      onPress={() => handleEditPlaylist(list)}
+                      style={styles.actionBtn}
+                      accessibilityRole="button"
+                      accessibilityLabel={t("a11y.edit")}
+                    >
+                      <Edit2 size={18} color={colors.subText} />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => handleDeletePlaylist(list.id)}
+                      style={styles.actionBtn}
+                      accessibilityRole="button"
+                      accessibilityLabel={t("a11y.delete")}
+                    >
+                      <Trash2 size={18} color="#FF6B6B" />
+                    </TouchableOpacity>
+                  </View>
+                </GlassCard>
               </View>
             ))}
           </Animated.View>
 
-          {/* Yeni Liste Oluştur Butonu */}
-          <TouchableOpacity
-            style={[styles.createNewBtn, { borderColor: colors.primary, marginHorizontal: 20, marginTop: 20 }]}
-            onPress={() => { playFeedback(); setIsModalVisible(true); }}
-            accessibilityRole="button"
-            accessibilityLabel={t("playlist_screen.newList")}
-          >
-            <Plus size={20} color={colors.primary} />
-            <Text style={[styles.createNewText, { color: colors.primary }]}>{t("playlist_screen.newList")}</Text>
-          </TouchableOpacity>
+          {/* Yeni Liste Oluştur Butonu (Basit Kesikli Kenar) */}
+          <View style={[styles.glassLibraryWrapper, { marginTop: 20 }]}>
+            <TouchableOpacity
+              style={[
+                styles.createNewBtnContainer,
+                {
+                  borderColor: colors.primary + '60',
+                  borderWidth: 2,
+                  borderStyle: "dashed",
+                  backgroundColor: colors.primary + '08',
+                  padding: 16,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 8,
+                }
+              ]}
+              onPress={() => { playFeedback(); setIsModalVisible(true); }}
+              accessibilityRole="button"
+              accessibilityLabel={t("playlist_screen.newList")}
+            >
+              <Plus size={20} color={colors.primary} />
+              <Text style={[styles.createNewText, { color: colors.primary }]}>{t("playlist_screen.newList")}</Text>
+            </TouchableOpacity>
+          </View>
         </ScrollView>
       </View>
 
@@ -583,7 +627,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   cardGenre: { color: "#FFFFFF", fontSize: 11, fontWeight: "700", textTransform: "uppercase" },
-  cardInfo: { 
+  cardInfo: {
     marginTop: "auto",
     marginRight: 60,
   },
@@ -591,14 +635,27 @@ const styles = StyleSheet.create({
   cardAuthor: { color: "rgba(255, 255, 255, 0.8)", fontSize: 13, fontWeight: "500" },
   playOverlay: { position: 'absolute', bottom: 20, right: 20 },
   librarySection: { marginTop: 30 },
-  libraryItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginHorizontal: 20,
-    padding: 16,
+  libraryItemContainer: {
     borderRadius: 20,
-    borderWidth: 1,
+  },
+  libraryItemContent: {
+    padding: 16,
+  },
+  userPlaylistItemContent: {
+    padding: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  glassLibraryWrapper: {
+    marginHorizontal: 20,
+    borderRadius: 20,
+    overflow: 'hidden',
     marginBottom: 12,
+  },
+  libraryItemInner: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   libraryIconWrapper: {
     width: 44,
@@ -636,14 +693,17 @@ const styles = StyleSheet.create({
   trackListInfo: { flex: 1 },
   trackItemTitle: { fontSize: 15, fontWeight: '600', marginBottom: 2 },
   trackItemArtist: { fontSize: 12 },
-  createNewBtn: {
+  createNewBtnContainer: {
+    borderRadius: 20,
+  },
+  createNewInner: {
+    padding: 0,
+  },
+  createNewInnerBtn: {
+    padding: 16,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    padding: 16,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderStyle: "dashed",
     gap: 8,
   },
   createNewText: { fontSize: 16, fontWeight: "600" },
