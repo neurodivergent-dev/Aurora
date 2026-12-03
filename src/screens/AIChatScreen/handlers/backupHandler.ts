@@ -1,15 +1,11 @@
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
-import { Alert } from 'react-native';
 import { router } from 'expo-router';
 import { exportData, dataToJSON } from '../../../utils/backup';
-import { useLanguageStore } from '../../../store/languageStore';
-import { useThemeStore } from '../../../store/themeStore';
-import { useAIStore } from '../../../store/aiStore';
 import { findAction } from './actionParser';
 import logger from '../../../utils/logger';
 
-export const handleBackupActions = (response: string, t?: (key: string) => string): { cleanResponse: string; changed: boolean } => {
+export const handleBackupActions = (response: string, _t?: (key: string) => string): { cleanResponse: string; changed: boolean } => {
   let cleanResponse = response;
   let changed = false;
 

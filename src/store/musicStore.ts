@@ -5,6 +5,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { createAudioPlayer } from 'expo-audio';
 import logger from '../utils/logger';
 import i18n from '../i18n/i18n';
+import { scanDeviceAudioTracks } from '../services/MediaScannerService';
 
 const mmkv = createMMKV({ id: 'music-store' });
 
@@ -52,11 +53,14 @@ interface MusicState {
   favoriteTrackIds: string[];
   alertVisible: boolean;
   alertConfig: { title: string, message: string, type: 'success' | 'error' | 'info' | 'warning' | 'music' } | null;
+  hasScannedDevice: boolean;
+  isScanningDevice: boolean;
 
   // Actions
   showAlert: (title: string, message: string, type?: 'success' | 'error' | 'info' | 'warning' | 'music') => void;
   hideAlert: () => void;
   loadLocalMusic: () => Promise<void>;
+  scanDeviceMusic: (options?: { silent?: boolean }) => Promise<number>;
   removeLocalTrack: (id: string) => void;
   removeLocalTracks: (ids: string[]) => void;
   setIsPlaying: (isPlaying: boolean) => void;
@@ -100,6 +104,8 @@ export const useMusicStore = create<MusicState>()(
       favoriteTrackIds: [] as string[],
       alertVisible: false,
       alertConfig: null,
+      hasScannedDevice: false,
+      isScanningDevice: false,
       isPlaying: false,
       currentTrack: null,
       playlist: [...DEFAULT_TRACKS],
@@ -304,7 +310,7 @@ export const useMusicStore = create<MusicState>()(
               const tempPlayer = createAudioPlayer(asset.uri);
               // Wait a bit for Metadata to be available
               duration = tempPlayer.duration || 0;
-              tempPlayer.release();
+              tempPlayer.remove();
             } catch (e) {
               logger.error(`Duration fetch error: ${e}`, 'MusicStore');
             }
@@ -348,6 +354,85 @@ export const useMusicStore = create<MusicState>()(
             i18n.t('music.loadLocalError', { defaultValue: "Lokal müzikleri eklerken bir hata oluştu." }),
             'error'
           );
+        }
+      },
+
+      scanDeviceMusic: async (options) => {
+        const silent = options?.silent ?? false;
+        if (get().isScanningDevice) {
+          return 0;
+        }
+
+        set({ isScanningDevice: true });
+        try {
+          const result = await scanDeviceAudioTracks({ askPermission: true });
+
+          if (result.status === 'unavailable') {
+            set({ hasScannedDevice: true });
+            return 0;
+          }
+
+          if (result.status === 'denied') {
+            set({ hasScannedDevice: true });
+            if (!silent) {
+              get().showAlert(
+                i18n.t('music.scanPermissionDeniedTitle', { defaultValue: 'İzin Gerekli' }),
+                i18n.t('music.scanPermissionDeniedMessage', {
+                  defaultValue: 'Cihazdaki ses dosyalarını taramak için medya erişim izni vermelisin.',
+                }),
+                'warning'
+              );
+            }
+            return 0;
+          }
+
+          if (result.status === 'error') {
+            if (!silent) {
+              get().showAlert(
+                i18n.t('common.error', { defaultValue: 'Hata' }),
+                i18n.t('music.loadLocalError', { defaultValue: 'Lokal müzikleri eklerken bir hata oluştu.' }),
+                'error'
+              );
+            }
+            return 0;
+          }
+
+          const { localTracks } = get();
+          const newTracks = result.tracks.filter(
+            (lt) => !localTracks.some((p) => p.id === lt.id || p.url === lt.url)
+          );
+
+          const updatedLocal = newTracks.length > 0 ? [...localTracks, ...newTracks] : localTracks;
+          set({
+            hasScannedDevice: true,
+            localTracks: updatedLocal,
+            playlist: [...DEFAULT_TRACKS, ...updatedLocal],
+          });
+
+          if (!silent) {
+            if (newTracks.length > 0) {
+              get().showAlert(
+                i18n.t('music.musicsAddedTitle', { defaultValue: 'Müzikler Eklendi' }),
+                i18n.t('music.musicsAddedMessage', {
+                  count: newTracks.length,
+                  defaultValue: `${newTracks.length} adet yeni lokal şarkı kütüphanene eklendi! 🎉`,
+                }),
+                'music'
+              );
+            } else {
+              get().showAlert(
+                i18n.t('music.scanCompleteTitle', { defaultValue: 'Tarama Tamamlandı' }),
+                i18n.t('music.scanNoNewMessage', {
+                  defaultValue: 'Cihazında yeni ses dosyası bulunamadı.',
+                }),
+                'info'
+              );
+            }
+          }
+
+          return newTracks.length;
+        } finally {
+          set({ isScanningDevice: false });
         }
       },
 
@@ -410,6 +495,7 @@ export const useMusicStore = create<MusicState>()(
         myPlaylists: state.myPlaylists,
         localTracks: state.localTracks,
         favoriteTrackIds: state.favoriteTrackIds,
+        hasScannedDevice: state.hasScannedDevice,
       }),
       merge: (persistedState: unknown, currentState) => {
         const state = persistedState as Partial<MusicState>;
@@ -419,6 +505,7 @@ export const useMusicStore = create<MusicState>()(
           myPlaylists: state?.myPlaylists ?? [],
           localTracks: state?.localTracks ?? [],
           favoriteTrackIds: state?.favoriteTrackIds ?? [],
+          hasScannedDevice: state?.hasScannedDevice ?? false,
           // Reconstruct full playlist: defaults (fresh require IDs) + persisted local tracks
           playlist: [...DEFAULT_TRACKS, ...(state?.localTracks ?? [])],
         };

@@ -142,9 +142,8 @@ npm run web
 | **Navigation** | expo-router (file-based) |
 | **State** | Zustand + persist middleware |
 | **Storage** | MMKV, AsyncStorage, SecureStore |
-| **Database** | expo-sqlite |
 | **AI** | Google Gemini, Groq, Ollama |
-| **Media** | expo-av |
+| **Media** | expo-audio |
 | **Animations** | react-native-reanimated |
 | **Icons** | lucide-react-native |
 | **i18n** | i18next + react-i18next |

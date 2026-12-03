@@ -2,16 +2,13 @@ import { useState } from 'react';
 import { Alert, Keyboard, Linking } from 'react-native';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import * as FileSystem from 'expo-file-system/legacy';
-import * as Sharing from 'expo-sharing';
 import { useTranslation } from 'react-i18next';
 import { useAIStore, ChatMessage } from '../../../store/aiStore';
 import { useMusicStore } from '../../../store/musicStore';
 import { useLanguageStore } from '../../../store/languageStore';
 import { useThemeStore } from '../../../store/themeStore';
 import { aiService } from '../../../services/aiService';
-import { exportData, dataToJSON } from '../../../utils/backup';
-import { findAction, parseActionData } from '../handlers/actionParser';
+import { THEMES } from '../../../constants/themes';
 import { handleThemeActions } from '../handlers/themeHandler';
 import { handleMusicActions } from '../handlers/musicHandler';
 import { handleSettingsActions } from '../handlers/settingsHandler';
@@ -25,16 +22,9 @@ export const useAIChat = () => {
   // AI Store
   const {
     apiKey, groqApiKey, activeProvider, isAIEnabled,
-    chatMessages, addChatMessage, clearChatMessages,
+    chatMessages, addChatMessage,
     customSystemPrompt
   } = useAIStore();
-
-  // Other stores
-  const {
-    play, pause, next, setCurrentTrack, playlist,
-    setVolume, currentTrack, loadLocalMusic,
-    setTrackLyrics, setTrackArtwork, deletePlaylist, updatePlaylist, createPlaylist
-  } = useMusicStore();
 
   // State
   const [isLoading, setIsLoading] = useState(false);
@@ -68,19 +58,15 @@ export const useAIChat = () => {
       return;
     }
 
-    const todayDate = new Date();
-    const todayStr = todayDate.toISOString().split('T')[0];
-
     // Context preparation
     const musicStoreRef = useMusicStore.getState();
     const musicContext = `MUSIC LIBRARY (CRITICAL):
     - Current Song: "${musicStoreRef.currentTrack?.title || "None"}" by "${musicStoreRef.currentTrack?.artist || "Unknown"}" (ID: ${musicStoreRef.currentTrack?.id || "None"})
-    - User Playlists: ${musicStoreRef.myPlaylists.length > 0 ? musicStoreRef.myPlaylists.map((p: any) => `"${p.name}" (ID: "${p.id}", ${p.trackIds.length} tracks)`).join(", ") : "None"}
+    - User Playlists: ${musicStoreRef.myPlaylists.length > 0 ? musicStoreRef.myPlaylists.map((p) => `"${p.name}" (ID: "${p.id}", ${p.trackIds.length} tracks)`).join(", ") : "None"}
     - Library Songs (Use the EXACT ID to play or set artwork):
-    ${musicStoreRef.playlist.slice(0, 30).map((t: any) => `- Title: "${t.title}", Artist: "${t.artist}", Genre: "${t.genre}", ID: "${t.id}"`).join("\n    ")}`;
+    ${musicStoreRef.playlist.slice(0, 30).map((t) => `- Title: "${t.title}", Artist: "${t.artist}", Genre: "${t.genre}", ID: "${t.id}"`).join("\n    ")}`;
 
-    const appThemes = require('../../../constants/themes').THEMES;
-    const themeContext = `AVAILABLE THEMES: ${appThemes.map((t: any) => `${t.name} (ID: ${t.id})`).join(", ")}
+    const themeContext = `AVAILABLE THEMES: ${THEMES.map((t) => `${t.name} (ID: ${t.id})`).join(", ")}
     AVAILABLE EFFECTS: bokeh, quantum, crystals, tesseract, aurora, matrix, vortex, grid, silk, prism, nebula, flow, blackhole, stardust, neon, dna, winamp`;
 
     const fullContext = `${musicContext}\n\n${themeContext}`;
@@ -160,7 +146,7 @@ export const useAIChat = () => {
     response: string
   ): { cleaned: string; clearChatTriggered: boolean } => {
     let cleanResponse = response;
-    let clearChatTriggered = false;
+    const clearChatTriggered = false;
 
     // Theme actions
     const themeResult = handleThemeActions(cleanResponse);
@@ -195,7 +181,7 @@ export const useAIChat = () => {
       }
     });
 
-    return { cleaned: cleanResponse, clearChatTriggered: false };
+    return { cleaned: cleanResponse, clearChatTriggered };
   };
 
   const confirmResetData = async () => {

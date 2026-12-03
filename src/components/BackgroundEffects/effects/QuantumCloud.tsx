@@ -24,6 +24,8 @@ const QuantumParticle = React.memo(({ cloudX, cloudY, index, color }: QuantumPar
   return <Animated.View style={[styles.particle, { width: size, height: size, borderRadius: size / 2 }, animatedStyle]} />;
 });
 
+QuantumParticle.displayName = 'QuantumParticle';
+
 const QuantumCloud = React.memo(({ color }: { color: string }) => {
   const cloudX = useSharedValue(Math.random() * width); const cloudY = useSharedValue(Math.random() * height);
   useEffect(() => {
@@ -32,6 +34,8 @@ const QuantumCloud = React.memo(({ color }: { color: string }) => {
   }, []);
   return <>{[...Array(15)].map((_, i) => <QuantumParticle key={i} index={i} cloudX={cloudX} cloudY={cloudY} color={color} />)}</>;
 });
+
+QuantumCloud.displayName = 'QuantumCloud';
 
 export const QuantumDustSystem = React.memo(({ activeColor }: { activeColor: string }) => {
   const { colors } = useTheme();
@@ -42,3 +46,5 @@ export const QuantumDustSystem = React.memo(({ activeColor }: { activeColor: str
     </View>
   );
 });
+
+QuantumDustSystem.displayName = 'QuantumDustSystem';

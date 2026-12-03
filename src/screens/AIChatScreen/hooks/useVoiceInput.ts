@@ -1,5 +1,4 @@
 import { useState, useCallback } from 'react';
-import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import * as Haptics from 'expo-haptics';
 import { useAudioRecorder, RecordingPresets } from 'expo-audio';
@@ -36,7 +35,7 @@ export const useVoiceInput = () => {
       setIsRecording(true);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       logger.info('Recording started', 'useVoiceInput');
-    } catch (error: any) {
+    } catch (error: unknown) {
       logger.error(`Start error: ${error}`, 'useVoiceInput');
       setIsRecording(false);
     }
@@ -72,13 +71,13 @@ export const useVoiceInput = () => {
       }
 
       return null;
-    } catch (error: any) {
+    } catch (error: unknown) {
       setIsRecording(false);
       setIsProcessing(false);
       await disableRecordingMode().catch(e => logger.warn(`Failed to disable recording mode: ${e}`, 'useVoiceInput'));
       logger.error(`Stop error: ${error}`, 'useVoiceInput');
 
-      if (error.message === 'GROQ_KEY_REQUIRED') {
+      if (error instanceof Error && error.message === 'GROQ_KEY_REQUIRED') {
         setIsGroqError(true);
       } else {
         setIsSpeechError(true);

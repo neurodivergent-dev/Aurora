@@ -408,6 +408,12 @@ export default {
     alreadyExistsTitle: 'Already Exists',
     alreadyExistsMessage: 'The selected songs are already in your library.',
     loadLocalError: 'An error occurred while adding local music.',
+    scanDevice: 'Scan Device',
+    scanningDevice: 'Scanning audio files on your device...',
+    scanCompleteTitle: 'Scan Complete',
+    scanNoNewMessage: 'No new audio files were found on your device.',
+    scanPermissionDeniedTitle: 'Permission Required',
+    scanPermissionDeniedMessage: 'Please allow audio library access to scan music on your device.',
   },
   a11y: {
     play: 'Play',

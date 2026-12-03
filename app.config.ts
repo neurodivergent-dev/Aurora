@@ -71,7 +71,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         'FOREGROUND_SERVICE_AUDIO',
         'RECORD_AUDIO',
       ],
-    },
+    } as ExpoConfig['android'] & { usesCleartextTraffic?: boolean },
     web: {
       bundler: 'metro',
       output: 'static',
@@ -81,13 +81,6 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       'expo-router',
       'expo-localization',
       [
-        'expo-notifications',
-        {
-          icon: './assets/images/notification-icon.png',
-          color: '#6366f1',
-        },
-      ],
-      [
         'expo-audio',
         {
           staysActiveInBackground: true,
@@ -96,14 +89,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       'expo-secure-store',
       'expo-asset',
       'expo-sharing',
-      'expo-sqlite',
       'expo-web-browser',
       [
         'expo-media-library',
         {
-          photosPermission: 'Allow $(PRODUCT_NAME) to access your photos.',
-          savePhotosPermission: 'Allow $(PRODUCT_NAME) to save photos.',
-          isAccessMediaLocationEnabled: true,
+          granularPermissions: ['audio'],
         },
       ],
     ],
@@ -124,5 +114,5 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       fallbackToCacheTimeout: 0,
       url: `https://u.expo.dev/${env.EAS_PROJECT_ID}`,
     },
-  } as any;
+  };
 };

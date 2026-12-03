@@ -29,14 +29,14 @@ export const setupSecureStoreMocks = (options?: {
     return Promise.resolve(null);
   });
 
-  secureStoreMock.setItemAsync.mockImplementation((key: string, value: string) => {
+  secureStoreMock.setItemAsync.mockImplementation((_key: string, _value: string) => {
     if (shouldFail) {
       return Promise.reject(new Error('SecureStore error'));
     }
     return Promise.resolve(undefined);
   });
 
-  secureStoreMock.deleteItemAsync.mockImplementation((key: string) => {
+  secureStoreMock.deleteItemAsync.mockImplementation((_key: string) => {
     if (shouldFail) {
       return Promise.reject(new Error('SecureStore error'));
     }

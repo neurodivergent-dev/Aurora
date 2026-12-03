@@ -36,80 +36,6 @@ interface OnboardingItem {
   image: ImageSourcePropType;
 }
 
-// Geçici onboarding görsellerini oluşturmak için basit bir bileşen
-const _PlaceholderImage = ({
-  icon,
-  color,
-}: {
-  icon: string;
-  color: string;
-}) => {
-  const { colors } = useTheme();
-
-  // İkon türüne göre içerik oluştur
-  const renderContent = () => {
-    switch (icon) {
-      case "welcome":
-        return (
-          <>
-            <View style={[styles.circle, { backgroundColor: color }]} />
-            <Text style={[styles.iconText, { color: colors.text }]}>
-              Aurora
-            </Text>
-          </>
-        );
-      case "dailyGoals":
-        return (
-          <View style={styles.musicContainer}>
-            <View style={[styles.speakerCircle, { backgroundColor: color, width: 100, height: 100 }]} />
-            <View style={[styles.speakerCircle, { backgroundColor: color, width: 40, height: 40, marginTop: 10, opacity: 0.6 }]} />
-          </View>
-        );
-      case "tracking":
-        return (
-          <View style={styles.wavesContainer}>
-            {[1, 2, 3, 4, 5].map((i) => (
-              <View
-                key={i}
-                style={[
-                  styles.waveBar,
-                  { 
-                    height: 40 + Math.random() * 60, 
-                    backgroundColor: color,
-                    marginHorizontal: 4,
-                    width: 12,
-                    borderRadius: 6
-                  }
-                ]}
-              />
-            ))}
-          </View>
-        );
-      case "themes":
-        return (
-          <View style={styles.themesContainer}>
-            <View
-              style={[styles.colorCircle, { backgroundColor: "#FF5252" }]}
-            />
-            <View
-              style={[styles.colorCircle, { backgroundColor: "#FFD740" }]}
-            />
-            <View
-              style={[styles.colorCircle, { backgroundColor: "#4A90E2" }]}
-            />
-            <View
-              style={[styles.colorCircle, { backgroundColor: "#66BB6A" }]}
-            />
-          </View>
-        );
-      default:
-        return <View style={[styles.box, { backgroundColor: color }]} />;
-    }
-  };
-
-  return <View style={styles.placeholderContainer}>{renderContent()}</View>;
-};
-
 export default function OnboardingScreen() {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
@@ -212,7 +138,7 @@ export default function OnboardingScreen() {
   };
 
   // Durum çubuğu için koyu mod kontrolü
-  const isDarkMode = (colors: any) => {
+  const isDarkMode = (colors: { background: string }) => {
     return (
 
       colors.background.startsWith("#0") ||
@@ -344,63 +270,5 @@ const styles = StyleSheet.create({
     textAlign: "center",
     paddingHorizontal: 30,
     lineHeight: 24,
-  },
-
-  // Placeholder görsel stilleri
-  placeholderContainer: {
-    width: 240,
-    height: 240,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "rgba(0,0,0,0.05)",
-    borderRadius: 20,
-  },
-  box: {
-    width: 100,
-    height: 100,
-    borderRadius: 10,
-  },
-  circle: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    marginBottom: 20,
-  },
-  iconText: {
-    fontSize: 24,
-    fontWeight: "bold",
-  },
-  musicContainer: {
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  speakerCircle: {
-    borderRadius: 100,
-    borderWidth: 4,
-    borderColor: "rgba(255,255,255,0.3)",
-  },
-  wavesContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    height: 120,
-  },
-  waveBar: {
-    width: 12,
-    borderRadius: 6,
-  },
-  themesContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    width: 160,
-    height: 160,
-    justifyContent: "space-between",
-    alignContent: "space-between",
-  },
-  colorCircle: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    margin: 8,
   },
 });

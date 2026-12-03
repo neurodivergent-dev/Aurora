@@ -1,6 +1,6 @@
 import React from "react";
-import { StyleSheet, View, Text, TouchableOpacity, Dimensions } from "react-native";
-import { Headphones, Plus, Sparkles } from "lucide-react-native";
+import { StyleSheet, View, Text, TouchableOpacity, ActivityIndicator } from "react-native";
+import { Headphones, Plus, RefreshCw, Sparkles } from "lucide-react-native";
 import { useTheme } from "./ThemeProvider";
 import { useTranslation } from "react-i18next";
 import { LinearGradient } from "expo-linear-gradient";
@@ -8,16 +8,19 @@ import Animated, { FadeInDown, FadeIn, ZoomIn } from "react-native-reanimated";
 import { useMusicStore } from "../store/musicStore";
 import * as Haptics from "expo-haptics";
 
-const { width } = Dimensions.get("window");
-
 export const EmptyState: React.FC = () => {
   const { colors, isDarkMode } = useTheme();
   const { t } = useTranslation();
-  const { loadLocalMusic } = useMusicStore();
+  const { loadLocalMusic, scanDeviceMusic, isScanningDevice } = useMusicStore();
 
   const handleAddMusic = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     loadLocalMusic();
+  };
+
+  const handleScanDevice = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    scanDeviceMusic({ silent: false });
   };
 
   return (
@@ -58,7 +61,7 @@ export const EmptyState: React.FC = () => {
           </Text>
         </Animated.View>
 
-        <Animated.View entering={FadeInDown.delay(700).duration(600)}>
+        <Animated.View entering={FadeInDown.delay(700).duration(600)} style={styles.actionsColumn}>
           <TouchableOpacity
             style={[styles.addBtn, { backgroundColor: colors.primary }]}
             onPress={handleAddMusic}
@@ -66,6 +69,22 @@ export const EmptyState: React.FC = () => {
           >
             <Plus size={20} color="#FFF" strokeWidth={2.5} />
             <Text style={styles.addBtnText}>{t("home.addLocalMusic")}</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.scanBtn, { borderColor: colors.primary + '50', backgroundColor: colors.primary + '12' }]}
+            onPress={handleScanDevice}
+            disabled={isScanningDevice}
+            activeOpacity={0.8}
+          >
+            {isScanningDevice ? (
+              <ActivityIndicator size="small" color={colors.primary} />
+            ) : (
+              <RefreshCw size={18} color={colors.primary} strokeWidth={2.2} />
+            )}
+            <Text style={[styles.scanBtnText, { color: colors.primary }]}>
+              {isScanningDevice ? t("music.scanningDevice") : t("music.scanDevice")}
+            </Text>
           </TouchableOpacity>
         </Animated.View>
       </Animated.View>
@@ -141,5 +160,22 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '700',
+  },
+  actionsColumn: {
+    alignItems: 'center',
+    gap: 12,
+  },
+  scanBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 20,
+    borderWidth: 1,
+    gap: 8,
+  },
+  scanBtnText: {
+    fontSize: 15,
+    fontWeight: '600',
   },
 });

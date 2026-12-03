@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 import { View, Dimensions, StyleSheet } from 'react-native';
 import Animated, {
   useSharedValue,
-  useAnimatedStyle,
   useAnimatedProps,
   withRepeat,
   withTiming,
@@ -26,7 +25,11 @@ const SilkPath = React.memo(({ color, delay, duration }: SilkPathProps) => {
   return <Svg style={StyleSheet.absoluteFill} pointerEvents="none"><AnimatedPath animatedProps={animatedProps} stroke={color} strokeWidth={50} strokeLinecap="round" fill="none" opacity={0.1} /></Svg>;
 });
 
+SilkPath.displayName = 'SilkPath';
+
 export const SilkBackground = React.memo(({ activeColor }: { activeColor: string }) => {
   const { colors } = useTheme();
   return <View style={StyleSheet.absoluteFill}><SilkPath color={activeColor} delay={0} duration={15000} /><SilkPath color={colors.secondary || activeColor} delay={2000} duration={18000} /></View>;
 });
+
+SilkBackground.displayName = 'SilkBackground';

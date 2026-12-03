@@ -25,7 +25,7 @@ import { WinampVisualizer } from './effects/WinampVisualizer';
 import { SaturnBackground } from './effects/SaturnBackground';
 
 // Re-export NebulaOrb etc if needed elsewhere, but following SOLID, they stay internal to their modules.
-export const BackgroundEffects: React.FC<BackgroundEffectsProps> = ({ customColor, isLightMode }) => {
+export const BackgroundEffects: React.FC<BackgroundEffectsProps> = ({ customColor, isLightMode: _isLightMode }) => {
   const { colors } = useTheme();
   const { backgroundEffect } = useThemeStore();
   const activeColor = customColor || colors.primary;

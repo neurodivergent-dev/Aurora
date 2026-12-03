@@ -8,12 +8,11 @@ import Animated, {
   Easing,
 } from 'react-native-reanimated';
 import Svg, { LinearGradient, Defs, Stop, Rect } from 'react-native-svg';
-import { useTheme } from '../../ThemeProvider';
 
 const { width, height } = Dimensions.get('window');
 
 export const PrismBackground = React.memo(({ activeColor }: { activeColor: string }) => {
-  const { colors } = useTheme(); const tx = useSharedValue(-width); const gradId = useMemo(() => `prism-${Math.random()}`, []);
+  const tx = useSharedValue(-width); const gradId = useMemo(() => `prism-${Math.random()}`, []);
   useEffect(() => { tx.value = withRepeat(withTiming(width * 1.5, { duration: 12000, easing: Easing.inOut(Easing.sin) }), -1, true); }, []);
   return (
     <View style={StyleSheet.absoluteFill}>
@@ -23,3 +22,5 @@ export const PrismBackground = React.memo(({ activeColor }: { activeColor: strin
     </View>
   );
 });
+
+PrismBackground.displayName = 'PrismBackground';

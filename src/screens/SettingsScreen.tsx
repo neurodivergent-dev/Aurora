@@ -8,7 +8,6 @@ import {
   TouchableOpacity,
   useColorScheme,
   Linking,
-  Switch,
   TextInput,
   Image,
 } from "react-native";
@@ -26,13 +25,9 @@ import {
   Languages,
   CloudUpload,
   Trash2,
-  Volume2,
-  VolumeX,
   BrainCircuit,
-  Zap,
   User,
   Camera,
-  LogOut,
 } from "lucide-react-native";
 import { useThemeStore } from "../store/themeStore";
 import { useLanguageStore } from "../store/languageStore";

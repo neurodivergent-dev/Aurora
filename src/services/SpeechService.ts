@@ -26,7 +26,7 @@ const cleanForSpeech = (text: string): string => {
     .replace(/\[ACTION:[^\]]*\]/g, '')
     .replace(/\[IMAGE:[^\]]*\]/g, '')
     .replace(/[#*_~`]/g, '')
-    .replace(/[^\x00-\x7F\u00C0-\u024F\u0100-\u017F\u011E\u011F\u0130\u0131\u015E\u015F\u00D6\u00F6\u00DC\u00FC\u00C7\u00E7]/g, '')
+    .replace(/[^\n\r\t\u0020-\u007E\u00C0-\u024F\u0100-\u017F\u011E\u011F\u0130\u0131\u015E\u015F\u00D6\u00F6\u00DC\u00FC\u00C7\u00E7]/g, '')
     .replace(/\n{2,}/g, '. ')
     .replace(/\s{2,}/g, ' ')
     .trim();

@@ -31,6 +31,8 @@ const BokehOrb = React.memo(({ color, size, delay }: BokehOrbProps) => {
   );
 });
 
+BokehOrb.displayName = 'BokehOrb';
+
 export const DreamscapeBokehSystem = React.memo(({ activeColor }: { activeColor: string }) => {
   const { colors } = useTheme();
   return (
@@ -41,3 +43,5 @@ export const DreamscapeBokehSystem = React.memo(({ activeColor }: { activeColor:
     </View>
   );
 });
+
+DreamscapeBokehSystem.displayName = 'DreamscapeBokehSystem';

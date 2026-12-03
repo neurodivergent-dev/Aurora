@@ -24,7 +24,11 @@ const FlowLine = React.memo(({ color, index }: FlowLineProps) => {
   return <Svg style={StyleSheet.absoluteFill}><AnimatedPath animatedProps={animatedProps} stroke={color} strokeWidth={3} fill="none" opacity={0.4} /></Svg>;
 });
 
+FlowLine.displayName = 'FlowLine';
+
 export const FlowBackground = React.memo(({ activeColor }: { activeColor: string }) => {
   const { colors } = useTheme();
   return <View style={StyleSheet.absoluteFill}>{[...Array(4)].map((_, i) => <FlowLine key={i} index={i} color={i % 2 === 0 ? activeColor : colors.secondary || activeColor} />)}</View>;
 });
+
+FlowBackground.displayName = 'FlowBackground';

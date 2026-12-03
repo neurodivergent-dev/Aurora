@@ -1,4 +1,3 @@
-import { ThemeColors } from '../../../../types/chat';
 import logger from '../../../../utils/logger';
 import { isLightColor, getComplementaryColor } from './validators';
 import { AIColors, CreateThemeData } from './types';

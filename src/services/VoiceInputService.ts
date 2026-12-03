@@ -1,5 +1,6 @@
 import { requestRecordingPermissionsAsync, setAudioModeAsync } from 'expo-audio';
 import * as FileSystem from 'expo-file-system/legacy';
+import { useAIStore } from '../store/aiStore';
 import logger from '../utils/logger';
 
 // ─── Permission Helper (SRP) ───
@@ -37,7 +38,6 @@ class GroqWhisperSTTService implements ISpeechToTextService {
   async transcribe(audioUri: string, language: string = 'en'): Promise<string> {
     try {
       // Get Groq API key
-      const { useAIStore } = require('../store/aiStore');
       const { groqApiKey } = useAIStore.getState();
 
       if (!groqApiKey) {
@@ -56,7 +56,7 @@ class GroqWhisperSTTService implements ISpeechToTextService {
         uri: audioUri,
         type: 'audio/m4a',
         name: 'recording.m4a',
-      } as any);
+      } as unknown as Blob);
       formData.append('model', 'whisper-large-v3');
       formData.append('language', language.startsWith('tr') ? 'tr' : 'en');
       formData.append('response_format', 'text');

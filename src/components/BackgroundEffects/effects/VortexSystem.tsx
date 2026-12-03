@@ -22,7 +22,11 @@ const VortexRing = React.memo(({ radius, color, speed, index }: VortexRingProps)
   );
 });
 
+VortexRing.displayName = 'VortexRing';
+
 export const VortexSystem = React.memo(({ activeColor }: { activeColor: string }) => {
   const { colors } = useTheme();
   return <View style={styles.vortexContainer}>{[...Array(6)].map((_, i) => <VortexRing key={i} index={i} radius={50 + (i * 40)} color={i % 2 === 0 ? activeColor : colors.secondary || activeColor} speed={10000 + (i * 2000)} />)}</View>;
 });
+
+VortexSystem.displayName = 'VortexSystem';

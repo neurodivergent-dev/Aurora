@@ -83,3 +83,5 @@ export const NeonAura = React.memo(({ activeColor }: { activeColor: string }) =>
     </View>
   );
 });
+
+NeonAura.displayName = 'NeonAura';

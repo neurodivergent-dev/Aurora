@@ -5,7 +5,6 @@ import { useTheme } from "../../src/components/ThemeProvider";
 import * as Haptics from "expo-haptics";
 import { useTranslation } from "react-i18next";
 import { useAIStore } from "../../src/store/aiStore";
-import { useThemeStore } from "../../src/store/themeStore";
 
 export default function TabLayout() {
   const { colors } = useTheme();

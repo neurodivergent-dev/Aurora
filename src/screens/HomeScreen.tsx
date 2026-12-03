@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   StyleSheet,
   View,
@@ -7,14 +7,15 @@ import {
   TouchableOpacity,
   TextInput,
   Dimensions,
+  ActivityIndicator,
 } from "react-native";
 const { width } = Dimensions.get("window");
-import { Play, Shuffle, Search, Music } from "lucide-react-native";
-import { BlurView } from "expo-blur";
+import { Play, Shuffle, Search, Music, RefreshCw } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
-import { useMusicStore } from "../store/musicStore";
+import { useMusicStore, Track } from "../store/musicStore";
+import { useOnboardingStore } from "../store/onboardingStore";
 import { useTheme } from "../components/ThemeProvider";
 import { BackgroundEffects } from "../components/BackgroundEffects/";
 import { useTranslation } from "react-i18next";
@@ -31,8 +32,16 @@ export const HomeScreen: React.FC = () => {
   const { 
     playlist, currentTrack, isPlaying, play, pause, 
     setCurrentTrack, isShuffled, toggleShuffle,
-    selectedTrackIds, setSelectedTrackIds
+    selectedTrackIds, setSelectedTrackIds,
+    hasScannedDevice, isScanningDevice, scanDeviceMusic,
   } = useMusicStore();
+  const { hasCompletedOnboarding } = useOnboardingStore();
+
+  useEffect(() => {
+    if (hasCompletedOnboarding && !hasScannedDevice && !isScanningDevice) {
+      scanDeviceMusic({ silent: true });
+    }
+  }, [hasCompletedOnboarding, hasScannedDevice, isScanningDevice, scanDeviceMusic]);
   
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchVisible, setIsSearchVisible] = useState(false);
@@ -42,14 +51,14 @@ export const HomeScreen: React.FC = () => {
     (track.artist && track.artist.toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
-  const handleLongPress = (track: any) => {
+  const handleLongPress = (track: Track) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (!selectedTrackIds.includes(track.id)) {
       setSelectedTrackIds([...selectedTrackIds, track.id]);
     }
   };
 
-  const handlePress = (track: any) => {
+  const handlePress = (track: Track) => {
     if (selectedTrackIds.length > 0) {
       // Selection mode is active
       Haptics.selectionAsync();
@@ -88,6 +97,22 @@ export const HomeScreen: React.FC = () => {
           <View style={styles.headerContent}>
             <Text style={styles.headerTitle}>{t("home.library")}</Text>
             <View style={styles.headerActions}>
+              <TouchableOpacity
+                style={styles.iconBtn}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  scanDeviceMusic({ silent: false });
+                }}
+                disabled={isScanningDevice}
+                accessibilityRole="button"
+                accessibilityLabel={t("music.scanDevice")}
+              >
+                {isScanningDevice ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <RefreshCw size={22} color="#FFFFFF" />
+                )}
+              </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.iconBtn, isSearchVisible && { backgroundColor: 'rgba(255, 255, 255, 0.2)' }]}
                 onPress={() => {
@@ -148,7 +173,7 @@ export const HomeScreen: React.FC = () => {
               <GlassCard
                 isHighlighted={isShuffled}
                 intensity={isShuffled ? 60 : (isDarkMode ? 25 : 45)}
-                style={styles.actionBtnContainer as any}
+                style={styles.actionBtnContainer}
                 contentStyle={styles.actionBtnContent}
               >
                 <TouchableOpacity
@@ -181,6 +206,13 @@ export const HomeScreen: React.FC = () => {
 
           {/* Tracks List */}
           <Text style={[styles.sectionTitle, { color: colors.text }]}>{t("home.library")}</Text>
+
+          {isScanningDevice && (
+            <View style={[styles.scanningBanner, { backgroundColor: colors.primary + '15', borderColor: colors.primary + '30' }]}>
+              <ActivityIndicator size="small" color={colors.primary} />
+              <Text style={[styles.scanningText, { color: colors.text }]}>{t("music.scanningDevice")}</Text>
+            </View>
+          )}
 
           <View style={styles.listContainer}>
             {filteredPlaylist.map((item, index) => {
@@ -379,5 +411,19 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 16,
     opacity: 0.6,
-  }
+  },
+  scanningBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 16,
+    borderWidth: 1,
+    marginBottom: 14,
+  },
+  scanningText: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
 });

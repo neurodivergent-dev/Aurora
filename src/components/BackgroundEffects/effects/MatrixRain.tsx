@@ -26,7 +26,11 @@ const MatrixColumn = React.memo(({ x, delay, color }: MatrixColumnProps) => {
   );
 });
 
+MatrixColumn.displayName = 'MatrixColumn';
+
 export const MatrixRain = React.memo(({ activeColor }: { activeColor: string }) => {
   const columns = useMemo(() => [...Array(15)].map((_, i) => ({ id: i, x: (width / 15) * i, delay: Math.random() * 5000 })), []);
   return <View style={StyleSheet.absoluteFill}>{columns.map(col => <MatrixColumn key={col.id} x={col.x} delay={col.delay} color={activeColor} />)}</View>;
 });
+
+MatrixRain.displayName = 'MatrixRain';

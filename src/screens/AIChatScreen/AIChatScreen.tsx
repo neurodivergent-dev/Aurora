@@ -7,7 +7,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   StatusBar,
-  Keyboard,
   NativeSyntheticEvent,
   NativeScrollEvent,
 } from 'react-native';
@@ -16,7 +15,7 @@ import type { FlashListRef } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { Sparkles, User, Bot, Trash2, ChevronDown, CheckCircle2, Circle, X, Copy, CheckCheck, Send, Zap, BrainCircuit, Settings2, ChevronUp, Cloud, Mic, MicOff, Volume2, VolumeX } from 'lucide-react-native';
+import { Sparkles, User, Bot, Trash2, ChevronDown, CheckCircle2, Circle, X, Copy, CheckCheck, Send, BrainCircuit, ChevronUp, Cloud, Mic, MicOff, Volume2, VolumeX } from 'lucide-react-native';
 import { useAIStore, ChatMessage } from '../../store/aiStore';
 import { useOllamaStore } from '../../store/ollamaStore';
 import { useTheme } from '../../components/ThemeProvider';
@@ -31,7 +30,6 @@ import { styles } from './styles';
 import { useAIChat } from './hooks/useAIChat';
 import { useVoiceInput } from './hooks/useVoiceInput';
 import { useSpeechOutput } from './hooks/useSpeechOutput';
-import { useThemeStore } from '../../store/themeStore';
 import { ThemeColors } from '../../types/chat';
 
 const TypingIndicator = ({ colors, isDarkMode }: { colors: ThemeColors, isDarkMode: boolean }) => {
@@ -86,7 +84,7 @@ const TypingIndicator = ({ colors, isDarkMode }: { colors: ThemeColors, isDarkMo
 const AIChatScreen = () => {
   const { colors, isDarkMode } = useTheme();
   const { t } = useTranslation();
-  const { chatMessages, activeProvider, groqModel, setActiveProvider, setGroqModel } = useAIStore();
+  const { chatMessages, activeProvider, groqModel, setActiveProvider } = useAIStore();
   const { ollamaModel, ollamaCloudMode } = useOllamaStore();
   const insets = useSafeAreaInsets();
   const flatListRef = useRef<FlashListRef<ChatMessage>>(null);
@@ -202,7 +200,7 @@ const AIChatScreen = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   };
 
-  const handleDeleteMessage = (id: string, text: string) => {
+  const handleDeleteMessage = (id: string, _text: string) => {
     if (id === 'welcome') return;
 
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -256,13 +254,6 @@ const AIChatScreen = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setActiveProvider(provider);
     setShowModelSelector(false);
-  };
-
-  const handleQuickModelChange = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    // Cycle through providers
-    const nextProvider = activeProvider === 'gemini' ? 'groq' : activeProvider === 'groq' ? 'ollama' : 'gemini';
-    handleModelChange(nextProvider);
   };
 
   const handleMicPress = useCallback(async () => {
@@ -573,7 +564,7 @@ const AIChatScreen = () => {
                 renderItem={renderMessage}
                 keyExtractor={item => item.id}
                 contentContainerStyle={styles.listContent}
-                {...({ estimatedItemSize: 100 } as any)}
+                {...({ estimatedItemSize: 100 } as Record<string, number>)}
                 onContentSizeChange={() => {
                   if (flatListRef.current && !showScrollToBottom) {
                     flatListRef.current.scrollToEnd({ animated: true });
@@ -662,6 +653,17 @@ const AIChatScreen = () => {
           )}
         </KeyboardAvoidingView>
       </Animated.View>
+
+      <CustomAlert
+        visible={deleteAlertVisible}
+        title={t('settings.ai.chat.clearHistoryTitle')}
+        message={t('common.delete')}
+        type="danger"
+        confirmText={t('common.delete')}
+        cancelText={t('common.cancel')}
+        onConfirm={confirmDeleteSelected}
+        onCancel={() => setDeleteAlertVisible(false)}
+      />
 
       <CustomAlert
         visible={clearChatAlertVisible}

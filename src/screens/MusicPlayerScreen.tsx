@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback } from "react";
 import {
   StyleSheet,
   View,
@@ -8,12 +8,11 @@ import {
   StatusBar,
   Pressable,
   Modal,
-  Alert,
   ScrollView,
   Image,
   GestureResponderEvent
 } from "react-native";
-import { FlashList, FlashListRef } from "@shopify/flash-list";
+import { FlashList } from "@shopify/flash-list";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Play,
@@ -33,11 +32,9 @@ import {
   Languages
 } from "lucide-react-native";
 import Animated, {
-  FadeIn,
   FadeInDown,
   useAnimatedStyle,
   useSharedValue,
-  withSpring
 } from "react-native-reanimated";
 import { useMusicStore, Track } from "../store/musicStore";
 import { useTheme } from "../components/ThemeProvider";
@@ -57,20 +54,20 @@ export const MusicPlayerScreen: React.FC = () => {
     currentTrack, isPlaying, play, pause, next, prev,
     playbackPosition, playbackDuration, seek, volume,
     setVolume, isShuffled, isRepeating, toggleShuffle,
-    toggleRepeat, playlist, localTracks, removeLocalTrack,
-    loadLocalMusic, setCurrentTrack, favoriteTrackIds, toggleFavorite, isFavorite, setTrackLyrics, clearAllLyrics
+    toggleRepeat, playlist, removeLocalTrack,
+    loadLocalMusic, setCurrentTrack, toggleFavorite, isFavorite, setTrackLyrics
   } = useMusicStore();
-  const { colors, isDarkMode } = useTheme();
+  const { colors } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [trackWidth, setTrackWidth] = React.useState(0);
   const [volWidth, setVolWidth] = React.useState(0);
   const [isLibraryVisible, setIsLibraryVisible] = React.useState(false);
   const [lyricsResetAlertVisible, setLyricsResetAlertVisible] = React.useState(false);
-  const [resetType, setResetType] = React.useState<'single' | 'all'>('single');
+  const [_resetType, _setResetType] = React.useState<'single' | 'all'>('single');
   const [isLyricsVisible, setIsLyricsVisible] = React.useState(false);
   const [deleteTrackAlertVisible, setDeleteTrackAlertVisible] = React.useState(false);
-  const [trackToDelete, setTrackToDelete] = React.useState<any>(null);
+  const [trackToDelete, setTrackToDelete] = React.useState<Track | null>(null);
 
   const progressVal = useSharedValue(0);
 
@@ -80,7 +77,7 @@ export const MusicPlayerScreen: React.FC = () => {
 
   const progressStyle = useAnimatedStyle(() => {
     return {
-      width: `${progressVal.value}%` as any,
+      width: `${progressVal.value}%` as `${number}%`,
     };
   });
 
@@ -419,7 +416,7 @@ export const MusicPlayerScreen: React.FC = () => {
               keyExtractor={(item) => item.id}
               contentContainerStyle={styles.listContent}
               renderItem={renderQueueItem}
-              {...({ estimatedItemSize: 64 } as any)}
+              {...({ estimatedItemSize: 64 } as Record<string, number>)}
               ListEmptyComponent={
                 <View style={styles.emptyContainer}>
                   <Text style={{ color: colors.subText }}>{t("playlist_screen.libraryEmpty")}</Text>

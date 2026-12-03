@@ -31,7 +31,7 @@ export const handleCreateTheme = (cleanResponse: string, match: AIAction): { new
       name: themeName,
       colors: {
         ...baseColors,
-        secondary: (baseColors as any).secondary || (baseColors as any).primary
+        secondary: baseColors.secondary || baseColors.primary
       } as unknown as ThemeColors,
       lightColors: data.lightColors ? { ...data.lightColors, secondary: data.lightColors.secondary || data.lightColors.primary } as unknown as ThemeColors : undefined,
       darkColors: data.darkColors ? { ...data.darkColors, secondary: data.darkColors.secondary || data.darkColors.primary } as unknown as ThemeColors : undefined

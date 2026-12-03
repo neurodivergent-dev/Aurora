@@ -13,28 +13,6 @@ import { styles } from '../styles';
 
 const { width, height } = Dimensions.get('window');
 
-interface AuraOrbProps {
-  delay?: number;
-  initialX?: number;
-  initialY?: number;
-  size?: number;
-  color?: string;
-}
-
-const AuraOrb = React.memo(({ delay = 0, initialX = 0, initialY = 0, size = 400, color = '#fff' }: AuraOrbProps) => {
-  const scale = useSharedValue(1); const opacity = useSharedValue(0.15);
-  const gradId = useMemo(() => `aura-${Math.random()}`, []);
-  useEffect(() => {
-    scale.value = withRepeat(withTiming(1.4, { duration: 10000 }), -1, true);
-    opacity.value = withRepeat(withTiming(0.3, { duration: 8000 }), -1, true);
-  }, []);
-  return (
-    <Animated.View style={[styles.auraOrb, { width: size, height: size, left: initialX, top: initialY }, useAnimatedStyle(() => ({ transform: [{ scale: scale.value }], opacity: opacity.value }))]}>
-      <Svg width={size} height={size}><Defs><RadialGradient id={gradId} cx="50%" cy="50%" rx="50%" ry="50%"><Stop offset="0%" stopColor={color} stopOpacity="1" /><Stop offset="100%" stopColor={color} stopOpacity="0" /></RadialGradient></Defs><Circle cx={size / 2} cy={size / 2} r={size / 2} fill={`url(#${gradId})`} /></Svg>
-    </Animated.View>
-  );
-});
-
 const AuroraLight = React.memo(({ color }: { color: string }) => {
   const tx = useSharedValue(Math.random() * width); const ty = useSharedValue(Math.random() * height);
   const scale = useSharedValue(1); const opacity = useSharedValue(0.15);
@@ -53,7 +31,11 @@ const AuroraLight = React.memo(({ color }: { color: string }) => {
   );
 });
 
+AuroraLight.displayName = 'AuroraLight';
+
 export const AuroraEffect = React.memo(({ activeColor }: { activeColor: string }) => {
   const { colors } = useTheme();
   return <View style={StyleSheet.absoluteFill}><AuroraLight color={activeColor} /><AuroraLight color={colors.secondary || activeColor} /></View>;
 });
+
+AuroraEffect.displayName = 'AuroraEffect';

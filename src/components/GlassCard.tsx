@@ -1,13 +1,12 @@
 import React from 'react';
-import { StyleSheet, View, ViewStyle, ViewProps, Platform } from 'react-native';
+import { StyleSheet, StyleProp, View, ViewStyle, ViewProps, Platform } from 'react-native';
 import { BlurView } from 'expo-blur';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from './ThemeProvider';
 
 interface GlassCardProps extends ViewProps {
   children: React.ReactNode;
-  style?: ViewStyle;
-  contentStyle?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
+  contentStyle?: StyleProp<ViewStyle>;
   intensity?: number;
   borderRadius?: number;
   borderWidth?: number;

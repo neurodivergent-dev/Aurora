@@ -6,7 +6,6 @@ import Animated, {
   withRepeat,
   withTiming,
   withDelay,
-  Easing,
 } from 'react-native-reanimated';
 import Svg, { RadialGradient, Defs, Stop, Circle } from 'react-native-svg';
 import { NebulaOrbProps } from '../types';
@@ -31,7 +30,11 @@ const NebulaOrb = React.memo(({ color, duration, delay }: NebulaOrbProps) => {
   );
 });
 
+NebulaOrb.displayName = 'NebulaOrb';
+
 export const NebulaBackground = React.memo(({ activeColor }: { activeColor: string }) => {
   const { colors } = useTheme();
   return <View style={StyleSheet.absoluteFill}><NebulaOrb color={activeColor} duration={25000} delay={0} /><NebulaOrb color={colors.secondary || activeColor} duration={30000} delay={2000} /></View>;
 });
+
+NebulaBackground.displayName = 'NebulaBackground';

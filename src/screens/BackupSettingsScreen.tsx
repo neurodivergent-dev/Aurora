@@ -25,6 +25,7 @@ import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 import {
+  BackupData,
   exportData,
   dataToJSON,
   jsonToData,
@@ -36,13 +37,13 @@ import logger from "../utils/logger";
 export default function BackupSettingsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { colors, isDarkMode } = useTheme();
+  const { colors } = useTheme();
   const { t } = useTranslation();
 
   const [importAlertVisible, setImportAlertVisible] = useState(false);
   const [successAlertVisible, setSuccessAlertVisible] = useState(false);
   const [errorAlertVisible, setErrorAlertVisible] = useState(false);
-  const [pendingImportData, setPendingImportData] = useState<any>(null);
+  const [pendingImportData, setPendingImportData] = useState<BackupData | null>(null);
 
   // Handle back navigation
   const handleBack = () => {

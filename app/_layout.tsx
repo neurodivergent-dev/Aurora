@@ -1,9 +1,4 @@
 import FontAwesome from "@expo/vector-icons/FontAwesome";
-import {
-  DarkTheme,
-  DefaultTheme,
-  ThemeProvider,
-} from "@react-navigation/native";
 import { useFonts } from "expo-font";
 import { Stack, router, useSegments } from "expo-router";
 import { useEffect, useState } from "react";
@@ -71,8 +66,7 @@ export default function RootLayout() {
 }
 
 function RootLayoutNav() {
-  const colorScheme = useAppColorScheme();
-  const theme = colorScheme === "dark" ? DarkTheme : DefaultTheme;
+  const _colorScheme = useAppColorScheme();
   const segments = useSegments();
   const { hasCompletedOnboarding } = useOnboardingStore();
   const colors = useThemeStore((state) => state.colors);
@@ -93,9 +87,6 @@ function RootLayoutNav() {
     }
   }, [segments, hasCompletedOnboarding]);
 
-  // Handle case where theme might be undefined
-  const safeTheme = theme || DefaultTheme;
-
   return (
     <GlobalErrorBoundary>
       <SafeAreaProvider>
@@ -112,7 +103,6 @@ function RootLayoutNav() {
               }}
             >
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              <Stack.Screen name="modal" options={{ presentation: "modal" }} />
               <Stack.Screen name="onboarding" options={{ headerShown: false }} />
               <Stack.Screen name="about" options={{ headerShown: false }} />
               <Stack.Screen name="privacy-policy" options={{ headerShown: false }} />

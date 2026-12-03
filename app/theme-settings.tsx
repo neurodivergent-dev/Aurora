@@ -15,10 +15,10 @@ import { THEMES } from "../src/constants/themes";
 import { useTheme } from "../src/components/ThemeProvider";
 import { CustomAlert } from "../src/components/CustomAlert";
 import ThemedButton from "../src/components/ThemedButton";
-import { ChevronLeft, Palette, Box, Sparkles, Waves, CircleOff, Atom, Hexagon, Star, ChevronDown, Activity, Wind, Grid3X3, Music, Volume2, Trees, CloudRain, Moon, Bell, Zap, Circle, Trash2 } from "lucide-react-native";
+import { ChevronLeft, Palette, Box, Sparkles, CircleOff, Atom, Hexagon, Star, ChevronDown, Activity, Wind, Grid3X3, Music, CloudRain, Zap, Circle, Trash2 } from "lucide-react-native";
 import { GlassCard } from "../src/components/GlassCard";
 import { BackgroundEffects } from "../src/components/BackgroundEffects/";
-import Animated, { FadeIn, FadeOut, Layout, FadeInDown } from "react-native-reanimated";
+import Animated, { Layout } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import { BackgroundEffectType } from "../src/store/themeStore";
 
@@ -99,7 +99,7 @@ export default function ThemeSettingsScreen() {
   }: {
     id: string,
     title: string,
-    icon: any,
+    icon: React.ComponentType<{ size?: number; color?: string }>,
     children: React.ReactNode,
     isOpen: boolean
   }) => (

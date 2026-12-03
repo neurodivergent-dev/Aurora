@@ -60,6 +60,8 @@ const AtomicOrbit = React.memo(({ size, color, opacity, rx, ry, rotation, pulse,
   );
 });
 
+AtomicOrbit.displayName = 'AtomicOrbit';
+
 export const AtomicSystem = React.memo(({ activeColor }: { activeColor: string }) => {
   const { colors } = useTheme();
   const nucleusGradId = useMemo(() => `nuc-${Math.random()}`, []);
@@ -98,3 +100,5 @@ export const AtomicSystem = React.memo(({ activeColor }: { activeColor: string }
     </View>
   );
 });
+
+AtomicSystem.displayName = 'AtomicSystem';

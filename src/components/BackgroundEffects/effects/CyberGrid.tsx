@@ -88,3 +88,5 @@ export const CyberGrid = React.memo(({ activeColor }: { activeColor: string }) =
     </View>
   );
 });
+
+CyberGrid.displayName = 'CyberGrid';

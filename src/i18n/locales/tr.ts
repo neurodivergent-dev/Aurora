@@ -408,6 +408,12 @@ export default {
     alreadyExistsTitle: 'Zaten Mevcut',
     alreadyExistsMessage: 'Seçtiğin şarkılar zaten kütüphanende mevcut.',
     loadLocalError: 'Lokal müzikleri eklerken bir hata oluştu.',
+    scanDevice: 'Cihazı Tara',
+    scanningDevice: 'Cihazdaki ses dosyaları taranıyor...',
+    scanCompleteTitle: 'Tarama Tamamlandı',
+    scanNoNewMessage: 'Cihazında yeni ses dosyası bulunamadı.',
+    scanPermissionDeniedTitle: 'İzin Gerekli',
+    scanPermissionDeniedMessage: 'Cihazdaki ses dosyalarını taramak için medya erişim izni vermelisin.',
   },
   a11y: {
     play: 'Oynat',

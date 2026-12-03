@@ -18,14 +18,9 @@ import {
   Heart,
   Palette,
   Brain,
-  Sparkles,
-  Cloud,
-  Zap,
   Play,
   Music2,
-  Wind,
   Layers,
-  Cpu,
 } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { useTheme } from "../components/ThemeProvider";
@@ -39,7 +34,6 @@ import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withSpring,
-  withTiming
 } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 import { Svg, Circle, Path } from "react-native-svg";
@@ -57,7 +51,7 @@ export const AboutScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { colors, isDarkMode } = useTheme();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const handleBack = () => {
     router.back();

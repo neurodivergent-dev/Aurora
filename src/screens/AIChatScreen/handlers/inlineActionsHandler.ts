@@ -2,7 +2,7 @@ export type UIEffectType = 'SHOW_RESET_ALERT' | 'RATE_APP';
 
 export interface UIEffect {
   type: UIEffectType;
-  data?: any;
+  data?: unknown;
 }
 
 export const handleInlineActions = (

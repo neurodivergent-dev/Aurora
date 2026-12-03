@@ -51,9 +51,9 @@ export const AURORA_SYSTEM_PROMPT = ({
   localTime,
   timeZone,
   userName,
-  allowThemeCreation,
-  allowImageGeneration,
-  allowMusicAddition
+  allowThemeCreation: _allowThemeCreation,
+  allowImageGeneration: _allowImageGeneration,
+  allowMusicAddition: _allowMusicAddition
 }: PromptVariables) => {
   const exampleText = language === 'tr'
     ? 'Tamam, arka planı aurora efektiyle değiştiriyorum.'
@@ -71,7 +71,7 @@ export const AURORA_SYSTEM_PROMPT = ({
            PROHIBITED: NEVER use HTML <br> or markdown symbols like #, *, - in lyrics.
            To save: (AURORA_COMMAND:SET_TRACK_LYRICS:{"trackId": "ID", "lyrics": "..."})
         4. One command tag at the very end. ALWAYS provide a brief confirmation message in text before the command tag.
-           Example: "${exampleText} (AURORA_COMMAND:SET_BACKGROUND_EFFECT:{\"effect\": \"aurora\"})"
+           Example: "${exampleText} (AURORA_COMMAND:SET_BACKGROUND_EFFECT:{"effect": "aurora"})"
         5. Visuals: [IMAGE:description] to create artwork.
            - ARTWORK RULE (CRITICAL): If the user wants a cover, artwork, or picture, DO NOT change background effects or app themes! ONLY use the [IMAGE:description] command. 
            - PROMPT RULE: Always use high-quality English keywords like "8k, cinematic, ultra realistic" for the IMAGE description.
@@ -124,11 +124,11 @@ export const OLLAMA_SYSTEM_PROMPT = ({
   isoDate,
   dayName,
   localTime,
-  timeZone,
+  timeZone: _timeZone,
   userName,
   allowThemeCreation,
   allowImageGeneration,
-  allowMusicAddition
+  allowMusicAddition: _allowMusicAddition
 }: PromptVariables) => {
   const exampleText = language === 'tr'
     ? 'Tamam, arka planı değiştiriyorum.'
@@ -141,7 +141,7 @@ export const OLLAMA_SYSTEM_PROMPT = ({
         RULES:
         1. Use "trackId" to play music.
         2. LYRICS: Use \\n for line breaks. NO HTML <br> or markdown.
-        3. One command tag at the end. Example: "${exampleText} (AURORA_COMMAND:SET_BACKGROUND_EFFECT:{\"effect\": \"aurora\"})"${allowImageGeneration ? `
+        3. One command tag at the end. Example: "${exampleText} (AURORA_COMMAND:SET_BACKGROUND_EFFECT:{"effect": "aurora"})"${allowImageGeneration ? `
         4. Visuals: [IMAGE:description]` : ''}${allowThemeCreation ? `
         4. CREATE_THEME: Use this EXACT format:
            (AURORA_COMMAND:CREATE_THEME:{"name": "Ocean", "lightColors": {"primary": "#6366F1", "secondary": "#F72585", "background": "#FFFFFF", "text": "#000000"}, "darkColors": {"primary": "#4ECDC4", "secondary": "#FF6B6B", "background": "#000000", "text": "#FFFFFF"}})

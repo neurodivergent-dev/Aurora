@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { View } from 'react-native';
-import { createAudioPlayer, AudioPlayer, setAudioModeAsync, requestNotificationPermissionsAsync } from 'expo-audio';
-import { useThemeStore } from '../store/themeStore';
+import { createAudioPlayer, AudioPlayer, AudioStatus, setAudioModeAsync, requestNotificationPermissionsAsync } from 'expo-audio';
 import { useMusicStore } from '../store/musicStore';
 import logger from '../utils/logger';
 
@@ -10,32 +9,16 @@ export interface SoundSource {
   [key: string]: unknown;
 }
 
-export interface PlaybackStatus {
+export type PlaybackStatus = AudioStatus & {
   error?: string;
-  currentTime?: number;
-  duration?: number;
-}
-
-const SOUND_ASSETS: Record<string, number> = {
-  complete: require('../../assets/sounds/complete.mp3'),
-  delete: require('../../assets/sounds/delete.mp3'),
-  undo: require('../../assets/sounds/undo.mp3'),
-  click: require('../../assets/sounds/click.mp3'),
-  fanfare: require('../../assets/sounds/fanfare.mp3'),
-  timer: require('../../assets/sounds/timer.mp3'),
 };
 
-const AMBIENT_ASSETS: Record<string, number> = {};
-
 /**
- * High-performance Sound & Music Player.
- * Unified audio engine for UI sounds, Ambient loops, and Music tracks.
+ * High-performance Music Player.
+ * Audio engine for music playback and lock-screen media controls.
  */
 export const SoundPlayer: React.FC = () => {
-  const { soundTrigger, soundsEnabled, ambientSound } = useThemeStore();
-  const { isPlaying, currentTrack, volume, setPlaybackPosition, setPlaybackDuration, next, seekPosition, clearSeek, isRepeating, playbackDuration } = useMusicStore();
-  const playerRef = useRef<AudioPlayer | null>(null);
-  const ambientPlayerRef = useRef<AudioPlayer | null>(null);
+  const { isPlaying, currentTrack, volume, setPlaybackPosition, setPlaybackDuration, seekPosition, clearSeek, isRepeating } = useMusicStore();
   const musicPlayerRef = useRef<AudioPlayer | null>(null);
   const musicListenerRef = useRef<{ remove: () => void } | null>(null);
 
@@ -58,83 +41,6 @@ export const SoundPlayer: React.FC = () => {
     setup();
   }, []);
 
-  // Handle UI Sounds
-  useEffect(() => {
-    if (!soundsEnabled || !soundTrigger) return;
-
-    const playSound = async () => {
-      const soundAsset = SOUND_ASSETS[soundTrigger.type];
-      if (!soundAsset) return;
-
-      try {
-        if (playerRef.current) {
-          playerRef.current.release();
-          playerRef.current = null;
-        }
-
-        const player = createAudioPlayer(soundAsset);
-        playerRef.current = player;
-
-        if (soundTrigger.type === 'fanfare' || soundTrigger.type === 'complete') player.volume = 0.3;
-        else if (soundTrigger.type === 'click') player.volume = 0.1;
-        else player.volume = 0.2;
-
-        player.play();
-      } catch (error) {
-        logger.error(`Native Lock Error: ${error}`, 'SoundPlayer');
-      }
-    };
-
-    playSound();
-
-    return () => {
-      if (playerRef.current) {
-        playerRef.current.release();
-        playerRef.current = null;
-      }
-    };
-  }, [soundTrigger, soundsEnabled]);
-
-  // Handle Ambient Sound
-  useEffect(() => {
-    if (!soundsEnabled || ambientSound === 'none') {
-      if (ambientPlayerRef.current) {
-        ambientPlayerRef.current.pause();
-        ambientPlayerRef.current.release();
-        ambientPlayerRef.current = null;
-      }
-      return;
-    }
-
-    const setupAmbient = async () => {
-      const asset = AMBIENT_ASSETS[ambientSound];
-      if (!asset) return;
-
-      try {
-        if (ambientPlayerRef.current) {
-          ambientPlayerRef.current.release();
-        }
-
-        const player = createAudioPlayer(asset);
-        player.loop = true;
-        player.volume = 0.15;
-        player.play();
-        ambientPlayerRef.current = player;
-      } catch (error) {
-        logger.error(`Linkage Error: ${error}`, 'AmbientPlayer');
-      }
-    };
-
-    setupAmbient();
-
-    return () => {
-      if (ambientPlayerRef.current) {
-        ambientPlayerRef.current.release();
-        ambientPlayerRef.current = null;
-      }
-    };
-  }, [ambientSound, soundsEnabled]);
-
   const currentTrackUrlRef = useRef<string | number | null>(null);
   const lastAccumulatedSecRef = useRef<number>(0);
 
@@ -144,7 +50,7 @@ export const SoundPlayer: React.FC = () => {
       if (musicPlayerRef.current) {
         if (musicListenerRef.current) musicListenerRef.current.remove();
         musicPlayerRef.current.pause();
-        musicPlayerRef.current.release();
+        musicPlayerRef.current.remove();
         musicPlayerRef.current = null;
         currentTrackUrlRef.current = null;
       }
@@ -159,7 +65,7 @@ export const SoundPlayer: React.FC = () => {
       if (musicPlayerRef.current) {
         if (musicListenerRef.current) musicListenerRef.current.remove();
         musicPlayerRef.current.pause();
-        musicPlayerRef.current.release();
+        musicPlayerRef.current.remove();
       }
 
       try {
@@ -275,7 +181,7 @@ export const SoundPlayer: React.FC = () => {
       if (musicPlayerRef.current) {
         if (musicListenerRef.current) musicListenerRef.current.remove();
         musicPlayerRef.current.pause();
-        musicPlayerRef.current.release();
+        musicPlayerRef.current.remove();
         musicPlayerRef.current = null;
       }
     };

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { View, StyleSheet, Dimensions } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -10,8 +10,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import { rotateX, rotateY, rotateZ, project } from '../helpers';
 import { WireframeLineProps, Point3D } from '../types';
-
-const { width, height } = Dimensions.get('window');
 
 const WireframeLine = React.memo(({ idx1, idx2, vertices, angleX, angleY, angleZ, color, size }: WireframeLineProps) => {
   const animatedStyle = useAnimatedStyle(() => {
@@ -34,6 +32,8 @@ const WireframeLine = React.memo(({ idx1, idx2, vertices, angleX, angleY, angleZ
   });
   return <Animated.View style={animatedStyle} />;
 });
+
+WireframeLine.displayName = 'WireframeLine';
 
 export const Tesseract4D = React.memo(({ activeColor }: { activeColor: string }) => {
   const angleX = useSharedValue(0); const angleY = useSharedValue(0); const angleZ = useSharedValue(0);
@@ -62,3 +62,5 @@ export const Tesseract4D = React.memo(({ activeColor }: { activeColor: string })
     </View>
   );
 });
+
+Tesseract4D.displayName = 'Tesseract4D';

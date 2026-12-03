@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef, useCallback } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { Text, StyleSheet, TextStyle, View, Image, TouchableOpacity, Modal, SafeAreaView, Dimensions } from 'react-native';
 import { useAIStore } from '../store/aiStore';
 import { useMusicStore } from '../store/musicStore';
@@ -8,7 +8,7 @@ import * as Haptics from 'expo-haptics';
 import * as FileSystem from 'expo-file-system/legacy';
 import logger from '../utils/logger';
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 interface MarkdownTextProps {
   content: string;
@@ -25,7 +25,7 @@ export const MarkdownText: React.FC<MarkdownTextProps> = ({ content, style, base
   const { currentTrack, setTrackArtwork } = useMusicStore();
   const { t } = useTranslation();
   const [previewImage, setPreviewImage] = useState<string | null>(null);
-  const [previewPrompt, setPreviewPrompt] = useState<string | null>(null);
+  const [_previewPrompt, setPreviewPrompt] = useState<string | null>(null);
   const [isLocalGenerating, setIsLocalGenerating] = useState<Record<number, boolean>>({});
   const [generatedLocalImages, setGeneratedLocalImages] = useState<Record<number, string>>({});
   const triggeredIndicesRef = useRef<Set<number>>(new Set());
@@ -226,7 +226,7 @@ export const MarkdownText: React.FC<MarkdownTextProps> = ({ content, style, base
                   </TouchableOpacity>
                 </View>
               </TouchableOpacity>
-              <Text style={styles.imagePromptOuter}>"{rawPrompt}"</Text>
+              <Text style={styles.imagePromptOuter}>{`"${rawPrompt}"`}</Text>
             </View>
           );
         }

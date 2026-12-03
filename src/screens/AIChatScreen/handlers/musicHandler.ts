@@ -19,7 +19,7 @@ export const handleMusicActions = (response: string): { cleanResponse: string; c
     createPlaylist, updatePlaylist, deletePlaylist, setVolume, loadLocalMusic, toggleFavorite, prev, toggleShuffle, toggleRepeat,
     toggleTrackInPlaylist
   } = useMusicStore.getState();
-  const { pollinationsApiKey, localSdIp, imageProvider, localSdModel } = useAIStore.getState();
+  const { pollinationsApiKey, localSdIp, imageProvider } = useAIStore.getState();
 
   try {
     // 1. PLAY_MUSIC

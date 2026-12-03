@@ -32,6 +32,8 @@ const PNode = React.memo(({ p, rotation, activeColor }: PNodeProps) => {
   return <Animated.View style={pStyle} />;
 });
 
+PNode.displayName = 'PNode';
+
 export const BlackHole = React.memo(({ activeColor }: { activeColor: string }) => {
   const rotation = useSharedValue(0);
   const pulse = useSharedValue(1);
@@ -49,3 +51,5 @@ export const BlackHole = React.memo(({ activeColor }: { activeColor: string }) =
     </View>
   );
 });
+
+BlackHole.displayName = 'BlackHole';

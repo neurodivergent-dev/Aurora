@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, View, Text, TouchableOpacity, Image, Modal, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Play, Pause, SkipForward, SkipBack, Music, Trash2, ListMusic, X, Plus, Check, Heart } from 'lucide-react-native';
+import { Play, Pause, SkipForward, SkipBack, Music, Trash2, ListMusic, X, Plus, Heart } from 'lucide-react-native';
 import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import { useMusicStore } from '../store/musicStore';
 import { useTheme } from './ThemeProvider';

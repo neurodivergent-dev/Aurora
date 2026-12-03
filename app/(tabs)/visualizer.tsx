@@ -160,6 +160,8 @@ const VisualizerBar = React.memo(
   },
 );
 
+VisualizerBar.displayName = 'VisualizerBar';
+
 // ─── Wave mode ────────────────────────────────────────────────────────────────
 function WaveVisualizer({
   freqs,

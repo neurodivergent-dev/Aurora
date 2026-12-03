@@ -8,16 +8,6 @@ jest.mock('expo-secure-store', () => ({
   deleteItemAsync: jest.fn().mockResolvedValue(undefined),
 }));
 
-// Mock expo-sqlite
-jest.mock('expo-sqlite', () => ({
-  openDatabaseSync: jest.fn(() => ({
-    execAsync: jest.fn().mockResolvedValue(undefined),
-    getAllAsync: jest.fn().mockResolvedValue([]),
-    getFirstAsync: jest.fn().mockResolvedValue(null),
-    runAsync: jest.fn().mockResolvedValue({ lastInsertRowId: 1, changes: 1 }),
-  })),
-}));
-
 // Mock @react-native-async-storage/async-storage
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
@@ -28,19 +18,6 @@ jest.mock('expo-localization', () => ({
   getLocales: jest.fn(() => [{ languageCode: 'en', regionCode: 'US' }]),
   getCalendars: jest.fn(() => []),
   findPhoneNumbersInText: jest.fn(),
-}));
-
-// Mock expo-notifications
-jest.mock('expo-notifications', () => ({
-  setNotificationHandler: jest.fn(),
-  addNotificationResponseReceivedListener: jest.fn(),
-  getPermissionsAsync: jest.fn().mockResolvedValue({ status: 'granted' }),
-  requestPermissionsAsync: jest.fn().mockResolvedValue({ status: 'granted' }),
-  scheduleNotificationAsync: jest.fn().mockResolvedValue('test-notification-id'),
-  cancelAllScheduledNotificationsAsync: jest.fn().mockResolvedValue(undefined),
-  cancelScheduledNotificationAsync: jest.fn().mockResolvedValue(undefined),
-  getAllScheduledNotificationsAsync: jest.fn().mockResolvedValue([]),
-  setNotificationChannelAsync: jest.fn().mockResolvedValue(undefined),
 }));
 
 // Mock expo-sharing
@@ -64,12 +41,53 @@ jest.mock('expo-file-system', () => ({
   readAsStringAsync: jest.fn().mockResolvedValue(JSON.stringify({ test: 'data' })),
 }));
 
+// Mock expo-media-library
+jest.mock('expo-media-library', () => ({
+  MediaType: {
+    audio: 'audio',
+    photo: 'photo',
+    video: 'video',
+    unknown: 'unknown',
+  },
+  SortBy: {
+    modificationTime: 'modificationTime',
+    creationTime: 'creationTime',
+    duration: 'duration',
+    default: 'default',
+  },
+  isAvailableAsync: jest.fn().mockResolvedValue(true),
+  getPermissionsAsync: jest.fn().mockResolvedValue({ granted: true, status: 'granted' }),
+  requestPermissionsAsync: jest.fn().mockResolvedValue({ granted: true, status: 'granted' }),
+  getAssetsAsync: jest.fn().mockResolvedValue({
+    assets: [],
+    endCursor: '',
+    hasNextPage: false,
+    totalCount: 0,
+  }),
+}));
+
+// Mock react-native-mmkv
+jest.mock('react-native-mmkv', () => ({
+  createMMKV: jest.fn(() => {
+    const store = new Map();
+    return {
+      set: (key, value) => store.set(key, value),
+      getString: (key) => store.get(key),
+      remove: (key) => store.delete(key),
+    };
+  }),
+}));
+
 // Mock expo-audio
 jest.mock('expo-audio', () => ({
   createAudioPlayer: jest.fn(() => ({
     play: jest.fn(),
     pause: jest.fn(),
+    remove: jest.fn(),
     release: jest.fn(),
+    seekTo: jest.fn(),
+    setActiveForLockScreen: jest.fn(),
+    addListener: jest.fn(() => ({ remove: jest.fn() })),
     volume: 0.5,
   })),
 }));
@@ -179,12 +197,6 @@ jest.mock('expo-device', () => ({
   productName: 'Test Device',
 }));
 
-// Mock expo-camera
-jest.mock('expo-camera', () => ({
-  Camera: jest.fn(() => null),
-  useCameraPermissions: jest.fn(() => [true, {}]),
-}));
-
 // Mock expo-blur
 jest.mock('expo-blur', () => ({
   BlurView: jest.fn(({ children }) => children),
@@ -197,24 +209,11 @@ jest.mock('expo-linear-gradient', () => ({
 
 // Mock lucide-react-native
 jest.mock('lucide-react-native', () => {
-  const LucideMock = jest.fn(({ name, ...props }) => null);
-  const icons = [
-    'Home', 'Calendar', 'BarChart2', 'Settings', 'Sparkles',
-    'Check', 'Trash2', 'Edit2', 'X', 'Target', 'Briefcase',
-    'Heart', 'User', 'DollarSign', 'Tag', 'Play', 'Pause',
-    'Timer', 'Scissors', 'ChevronDown', 'ChevronUp', 'RotateCcw',
-    'Plus', 'BrainCircuit', 'Send', 'Bot', 'AlertCircle',
-    'Download', 'Upload', 'Info', 'ChevronLeft', 'Moon', 'Sun',
-    'Smartphone', 'Paintbrush', 'Languages', 'CloudUpload',
-    'Volume2', 'VolumeX', 'Lock', 'Star', 'Layout', 'RefreshCw',
-    'CheckCircle', 'CheckCircle2', 'AlertTriangle', 'Circle',
-    'Clock', 'TrendingUp', 'Award', 'Lightbulb', 'BrainCircuit',
-    'Waves', 'CircleOff', 'Atom', 'Hexagon', 'ArrowLeft',
-    'Terminal', 'Palette', 'Box',
-  ];
-  const module = {};
-  icons.forEach(icon => {
-    module[icon] = LucideMock;
-  });
-  return module;
+  const LucideMock = jest.fn(({ name: _name, ..._props }) => null);
+  return new Proxy(
+    {},
+    {
+      get: (_target, prop) => (prop === '__esModule' ? true : LucideMock),
+    }
+  );
 });

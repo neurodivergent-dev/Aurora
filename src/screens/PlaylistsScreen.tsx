@@ -8,14 +8,13 @@ import {
   Dimensions,
   TextInput,
 } from "react-native";
-import { FlashList, FlashListRef } from "@shopify/flash-list";
+import { FlashList } from "@shopify/flash-list";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../components/ThemeProvider";
 import { BackgroundEffects } from "../components/BackgroundEffects/";
-import { Search, Plus, PlayCircle, Music, Headphones, Flame, RefreshCw, ChevronRight, Trash2, Edit2, Heart } from "lucide-react-native";
-import { BlurView } from "expo-blur";
+import { Search, Plus, PlayCircle, Music, Flame, ChevronRight, Trash2, Edit2, Heart } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import Animated, { FadeInDown, FadeInRight, FadeIn } from "react-native-reanimated";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import { useMusicStore, Track, UserPlaylist } from "../store/musicStore";
@@ -30,7 +29,7 @@ const { width, height: screenHeight } = Dimensions.get("window");
 // Removed CATEGORY_KEYS as requested
 
 export const PlaylistsScreen: React.FC = () => {
-  const { colors, isDarkMode } = useTheme();
+  const { colors } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<ScrollView>(null);
@@ -63,10 +62,6 @@ export const PlaylistsScreen: React.FC = () => {
     return finalPool.slice(0, 10); // Karışık sexy bir havuz sun
   }, [playlist, favoriteTrackIds]);
 
-  const filteredTracks = useMemo(() => {
-    return playlist;
-  }, [playlist]);
-
   const handlePlayTrack = (track: Track) => {
     playFeedback();
     if (currentTrack?.id === track.id && isPlaying) {
@@ -75,11 +70,6 @@ export const PlaylistsScreen: React.FC = () => {
       setCurrentTrack(track);
       play();
     }
-  };
-
-  const scrollToSection = () => {
-    playFeedback();
-    scrollRef.current?.scrollTo({ y: 400, animated: true });
   };
 
   const handleCreatePlaylist = () => {
@@ -201,7 +191,7 @@ export const PlaylistsScreen: React.FC = () => {
               decelerationRate="fast"
               scrollEnabled={featuredTracks.length > 0}
             >
-              {featuredTracks.map((track, index) => (
+              {featuredTracks.map((track) => (
                 <TouchableOpacity
                   key={track.id}
                   activeOpacity={0.8}
@@ -245,7 +235,7 @@ export const PlaylistsScreen: React.FC = () => {
 
             <View style={styles.glassLibraryWrapper}>
               <GlassCard
-                style={styles.libraryItemContainer as any}
+                style={styles.libraryItemContainer}
                 contentStyle={styles.libraryItemContent}
               >
                 <TouchableOpacity
@@ -276,7 +266,7 @@ export const PlaylistsScreen: React.FC = () => {
 
             <View style={styles.glassLibraryWrapper}>
               <GlassCard
-                style={styles.libraryItemContainer as any}
+                style={styles.libraryItemContainer}
                 contentStyle={styles.libraryItemContent}
               >
                 <TouchableOpacity
@@ -302,7 +292,7 @@ export const PlaylistsScreen: React.FC = () => {
 
             <View style={styles.glassLibraryWrapper}>
               <GlassCard
-                style={styles.libraryItemContainer as any}
+                style={styles.libraryItemContainer}
                 contentStyle={styles.libraryItemContent}
               >
                 <TouchableOpacity
@@ -327,7 +317,7 @@ export const PlaylistsScreen: React.FC = () => {
             {myPlaylists.map((list) => (
               <View key={list.id} style={styles.glassLibraryWrapper}>
                 <GlassCard
-                  style={styles.libraryItemContainer as any}
+                  style={styles.libraryItemContainer}
                   contentStyle={styles.userPlaylistItemContent}
                 >
                   <TouchableOpacity
@@ -458,7 +448,7 @@ export const PlaylistsScreen: React.FC = () => {
                     data={modalFilteredTracks}
                     renderItem={renderTrackItem}
                     keyExtractor={(item) => item.id}
-                    {...({ estimatedItemSize: 72 } as any)}
+                    {...({ estimatedItemSize: 72 } as Record<string, number>)}
                     keyboardShouldPersistTaps="handled"
                     showsVerticalScrollIndicator={false}
                   />

@@ -11,3 +11,5 @@ export const SaturnBackground = React.memo(({ activeColor }: { activeColor: stri
     </View>
   );
 });
+
+SaturnBackground.displayName = 'SaturnBackground';

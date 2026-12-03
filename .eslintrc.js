@@ -41,5 +41,13 @@ module.exports = {
     es6: true,
     jest: true
   },
+  overrides: [
+    {
+      files: ['*.js'],
+      rules: {
+        '@typescript-eslint/no-var-requires': 'off'
+      }
+    }
+  ],
   ignorePatterns: ['node_modules/', 'dist/', 'build/', '.expo/', '.expo-shared/']
-}; 
+};

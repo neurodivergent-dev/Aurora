@@ -1,6 +1,5 @@
-import { ReactNode, ComponentType } from 'react';
+import { ComponentType } from 'react';
 import { SharedValue } from 'react-native-reanimated';
-import { BackgroundEffectType } from '../../store/themeStore';
 
 export interface Point3D {
   x: number;
@@ -130,14 +129,14 @@ export interface LineNodeProps {
   p: NeuralPointData;
   p2: NeuralPointData;
   activeColor: string;
-  AnimatedPath: ComponentType<any>;
+  AnimatedPath: ComponentType<Record<string, unknown>>;
 }
 
 export interface PointNodeProps {
   p: NeuralPointData;
   points: NeuralPointData[];
   activeColor: string;
-  AnimatedPath: ComponentType<any>;
+  AnimatedPath: ComponentType<Record<string, unknown>>;
 }
 
 export interface BackgroundEffectsProps {

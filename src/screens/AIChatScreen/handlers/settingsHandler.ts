@@ -15,7 +15,7 @@ export const handleSettingsActions = (response: string): { cleanResponse: string
   let cleanResponse = response;
   let changed = false;
   const { setLanguage } = useLanguageStore.getState();
-  const { setBackgroundEffect, setSoundsEnabled, setAmbientSound } = useThemeStore.getState();
+  const { setBackgroundEffect } = useThemeStore.getState();
   const { setCustomSystemPrompt } = useAIStore.getState();
 
   try {
@@ -44,30 +44,7 @@ export const handleSettingsActions = (response: string): { cleanResponse: string
       }
     }
 
-    // 3. SET_SOUNDS
-    const soundsMatch = findAction(cleanResponse, 'SET_SOUNDS');
-    if (soundsMatch) {
-      const data = parseActionData(soundsMatch.data) as { enabled?: boolean } | null;
-      if (data && data.enabled !== undefined) {
-        setSoundsEnabled(data.enabled);
-        cleanResponse = cleanCommand(cleanResponse, soundsMatch);
-        changed = true;
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      }
-    }
-
-    // 4. SET_ZEN_MODE
-    const zenMatch = findAction(cleanResponse, 'SET_ZEN_MODE');
-    if (zenMatch) {
-      const data = parseActionData(zenMatch.data) as { enabled?: boolean } | null;
-      if (data && data.enabled !== undefined) {
-        cleanResponse = cleanCommand(cleanResponse, zenMatch);
-        changed = true;
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      }
-    }
-
-    // 5. SET_SYSTEM_PROMPT
+    // 3. SET_SYSTEM_PROMPT
     const promptMatch = findAction(cleanResponse, 'SET_SYSTEM_PROMPT');
     if (promptMatch) {
       const data = parseActionData(promptMatch.data) as { prompt?: string } | null;
@@ -79,30 +56,18 @@ export const handleSettingsActions = (response: string): { cleanResponse: string
       }
     }
 
-    // 6. NAVIGATE
+    // 4. NAVIGATE
     const navMatch = findAction(cleanResponse, 'NAVIGATE');
     if (navMatch) {
       const data = parseActionData(navMatch.data) as { route?: string } | null;
       if (data && data.route) {
         cleanResponse = cleanCommand(cleanResponse, navMatch);
-        setTimeout(() => router.push(data.route as any), 3000);
+        setTimeout(() => router.push(data.route as Parameters<typeof router.push>[0]), 3000);
         changed = true;
       }
     }
 
-    // 7. SET_AMBIENT
-    const ambientMatch = findAction(cleanResponse, 'SET_AMBIENT');
-    if (ambientMatch) {
-      const data = parseActionData(ambientMatch.data) as { soundId?: 'none' | 'river' | 'forest' | 'lofi' | 'rain' } | null;
-      if (data && data.soundId) {
-        setAmbientSound(data.soundId);
-        cleanResponse = cleanCommand(cleanResponse, ambientMatch);
-        changed = true;
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      }
-    }
-
-    // 8. SET_CUSTOM_BACKGROUND
+    // 5. SET_CUSTOM_BACKGROUND
     const customBgMatch = findAction(cleanResponse, 'SET_CUSTOM_BACKGROUND');
     if (customBgMatch) {
       const data = parseActionData(customBgMatch.data) as Record<string, unknown> | null;
@@ -114,7 +79,7 @@ export const handleSettingsActions = (response: string): { cleanResponse: string
       }
     }
 
-    // 9. CLEAR_CHAT
+    // 6. CLEAR_CHAT
     const clearMatch = findAction(cleanResponse, 'CLEAR_CHAT');
     if (clearMatch) {
       useAIStore.getState().clearChatMessages();

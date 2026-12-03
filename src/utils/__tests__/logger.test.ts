@@ -1,4 +1,5 @@
 import logger from '../logger';
+import { logger as rnLogs } from 'react-native-logs';
 
 // Mock react-native-logs
 jest.mock('react-native-logs', () => {
@@ -17,8 +18,7 @@ jest.mock('react-native-logs', () => {
 });
 
 describe('AuroraLogger', () => {
-  const { logger: rnLogs } = require('react-native-logs');
-  const mockLog = rnLogs.createLogger();
+  const mockLog = (rnLogs.createLogger as jest.Mock)();
 
   beforeEach(() => {
     jest.clearAllMocks();

@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useThemeStore } from '../../../../store/themeStore';
-import { findAction, parseActionData } from '../actionParser';
+import { parseActionData } from '../actionParser';
 import { AIAction } from '../../../../types/chat';
 import logger from '../../../../utils/logger';
 

@@ -26,9 +26,6 @@ import {
   CheckCircle2,
   MessagesSquare,
   RotateCcw,
-  Volume2,
-  VolumeX,
-  Radio,
   Server,
   Cloud,
 } from "lucide-react-native";
@@ -45,7 +42,7 @@ import { CustomAlert } from "../src/components/CustomAlert";
 
 export default function AISettingsScreen() {
   const insets = useSafeAreaInsets();
-  const { colors, isDarkMode } = useTheme();
+  const { colors } = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const {
@@ -214,10 +211,6 @@ export default function AISettingsScreen() {
 
   const openGeminiDashboard = () => {
     Linking.openURL("https://aistudio.google.com/app/apikey");
-  };
-
-  const openPollinationsDashboard = () => {
-    Linking.openURL("https://enter.pollinations.ai");
   };
 
   return (

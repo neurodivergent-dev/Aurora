@@ -49,6 +49,8 @@ const PairNode = React.memo(({ p, rotation, activeColor, secondaryColor }: PairN
   );
 });
 
+PairNode.displayName = 'PairNode';
+
 export const DNAStructure = React.memo(({ activeColor }: { activeColor: string }) => {
   const rotation = useSharedValue(0);
   const { colors } = useTheme();
@@ -63,3 +65,5 @@ export const DNAStructure = React.memo(({ activeColor }: { activeColor: string }
     </View>
   );
 });
+
+DNAStructure.displayName = 'DNAStructure';

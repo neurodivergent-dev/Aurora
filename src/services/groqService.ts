@@ -40,10 +40,10 @@ CRITICAL FORMAT RULES:
 6. ALWAYS respond in the language specified in the system instruction.
 
 EXAMPLE CORRECT OUTPUT (English):
-"Okay, changing the background to aurora effect. (AURORA_COMMAND:SET_BACKGROUND_EFFECT:{\"effect\": \"aurora\"})"
+"Okay, changing the background to aurora effect. (AURORA_COMMAND:SET_BACKGROUND_EFFECT:{"effect": "aurora"})"
 
 EXAMPLE CORRECT OUTPUT (Turkish):
-"Tamam, arka planı aurora efektiyle değiştiriyorum. (AURORA_COMMAND:SET_BACKGROUND_EFFECT:{\"effect\": \"aurora\"})"
+"Tamam, arka planı aurora efektiyle değiştiriyorum. (AURORA_COMMAND:SET_BACKGROUND_EFFECT:{"effect": "aurora"})"
 
 NEVER violate these rules.`
             },

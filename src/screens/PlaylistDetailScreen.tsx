@@ -5,21 +5,18 @@ import {
   Text,
   TouchableOpacity,
   ScrollView,
-  Dimensions,
   StatusBar,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../components/ThemeProvider";
 import { BackgroundEffects } from "../components/BackgroundEffects/";
-import { ChevronLeft, Music, Play, PlayCircle, Heart } from "lucide-react-native";
+import { ChevronLeft, Music, PlayCircle, Heart } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMusicStore, Track } from "../store/musicStore";
 import { useTranslation } from "react-i18next";
 import * as Haptics from "expo-haptics";
-
-const { width } = Dimensions.get("window");
 
 export const PlaylistDetailScreen: React.FC = () => {
   const { colors } = useTheme();

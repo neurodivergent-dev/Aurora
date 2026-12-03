@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { View, Dimensions } from 'react-native';
+import { View } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -39,6 +39,8 @@ const WinampBar = React.memo(({ activeColor }: { activeColor: string }) => {
   return <Animated.View style={[styles.winampBar, animatedStyle]} />;
 });
 
+WinampBar.displayName = 'WinampBar';
+
 export const WinampVisualizer = React.memo(({ activeColor }: { activeColor: string }) => {
   const bars = useMemo(() => Array.from({ length: 32 }, (_, i) => i), []);
   return (
@@ -49,3 +51,5 @@ export const WinampVisualizer = React.memo(({ activeColor }: { activeColor: stri
     </View>
   );
 });
+
+WinampVisualizer.displayName = 'WinampVisualizer';

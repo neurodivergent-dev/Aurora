@@ -401,6 +401,12 @@ export default {
     alreadyExistsTitle: '既に追加済み',
     alreadyExistsMessage: '選択された曲は既にライブラリに存在します。',
     loadLocalError: 'ローカル音楽の追加中にエラーが発生しました。',
+    scanDevice: 'デバイスをスキャン',
+    scanningDevice: 'デバイス上の音声ファイルをスキャン中...',
+    scanCompleteTitle: 'スキャン完了',
+    scanNoNewMessage: 'デバイス上に新しい音声ファイルが見つかりませんでした。',
+    scanPermissionDeniedTitle: '許可が必要です',
+    scanPermissionDeniedMessage: 'デバイス上の音楽をスキャンするには、オーディオライブラリへのアクセスを許可してください。',
   },
   a11y: {
     play: '再生',
